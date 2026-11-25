@@ -49,6 +49,18 @@ def bounded_sync(timeout: float) -> bool:
         return False
 
 
+def bounded_p2_sync(timeout: float, receipt: Path, log_path: Path) -> bool:
+    deadline = time.monotonic() + timeout
+    try:
+        data = subprocess.run([sys.executable, "ops/vast/p2_checkpoint.py", "sync"],
+                              timeout=max(1, timeout - 20), check=False)
+        evidence = subprocess.run([sys.executable, "ops/hf_sync.py", "push", str(receipt), str(log_path)],
+                                  timeout=max(1, deadline - time.monotonic()), check=False)
+        return data.returncode == evidence.returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
 def main() -> int:
     iid = os.environ["CONTAINER_ID"]
     if not iid.isdigit():
@@ -125,11 +137,19 @@ def main() -> int:
             receipt = {"instance": iid, "reason": reason, "time": time.time(), "observed_spent": observed,
                        "deadline": deadline, "limit_usd": limit, "prior_spend_usd": prior_spend,
                        "estimated_spent": estimated}
-            Path(f"runs/guard-{iid}.json").write_text(json.dumps(receipt), encoding="utf-8")
+            receipt_path = Path(f"runs/guard-{iid}.json")
+            receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+            job = os.environ["TTALLOC_JOB"]
+            log_path = Path(f"runs/vast-{job}.log")
             if job_log.exists():
                 import shutil
-                shutil.copyfile(job_log, f"runs/vast-{os.environ['TTALLOC_JOB']}.log")
-            bounded_sync(max(1, min(sync_seconds, deadline - time.time() - 20)))
+                shutil.copyfile(job_log, log_path)
+            timeout = max(1, min(sync_seconds, deadline - time.time() - 20))
+            if job == "p2_log":
+                if not bounded_p2_sync(timeout, receipt_path, log_path):
+                    print("P2 final synchronization incomplete", flush=True)
+            else:
+                bounded_sync(timeout)
         except Exception as exc:
             print(f"final save/sync failed: {type(exc).__name__}; destroying anyway", flush=True)
         # API failure cannot leave the rental silently alive: retry destruction indefinitely.

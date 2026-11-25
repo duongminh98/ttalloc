@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import importlib.util
+import json
 import re
 import shlex
 import sys
 import time
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
 import pytest
 import typer
 
 from ttalloc.cli import app
+from ttalloc.logging.store import LogStore
 
 ROOT = Path(__file__).resolve().parents[2]
 JOBS = sorted((ROOT / "ops" / "vast" / "jobs").glob("*.sh"))
@@ -41,6 +44,46 @@ def _calls(text: str) -> list[list[str]]:
     return [
         shlex.split(line.split("ttalloc", 1)[1]) for line in joined.splitlines() if re.match(r"^\s*ttalloc\s", line)
     ]
+
+
+def test_p2_checkpoint_refuses_incomplete_and_duplicate_keys(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    checks = _load("ops/vast/p2_checkpoint.py")
+    store = LogStore(tmp_path)
+    monkeypatch.setattr(LogStore, "for_split", lambda *_: store)
+    monkeypatch.setattr(checks, "read_split", lambda _: ["q"])
+    assert checks.checkpoint("train", complete=False) == {}
+    with pytest.raises(checks.CheckpointError, match="expected 4 keys, found 0"):
+        checks.checkpoint("train", complete=True)
+    with pytest.raises(checks.CheckpointError, match="incomplete or outside"):
+        checks.checkpoint("val", complete=False)
+    row = {"part": 0, "file": "part-00000.parquet", "n": 2, "keys": [["q", 0], ["q", 0]]}
+    store.manifest_path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    with pytest.raises(checks.CheckpointError, match="incomplete or outside"):
+        checks.checkpoint("train", complete=False)
+
+
+def test_p2_checkpoint_refuses_to_replace_newer_remote_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checks = _load("ops/vast/p2_checkpoint.py")
+    path = Path("data/logs/qwen3_1_7b/val/manifest.jsonl")
+    newer = b"part-0\npart-1\n"
+    saved = tmp_path / "saved-manifest"
+    saved.write_bytes(newer)
+    blob = hashlib.sha1(f"blob {len(newer)}\0".encode() + newer).hexdigest()
+    api = SimpleNamespace(
+        token="synthetic",
+        dataset_info=lambda _: SimpleNamespace(private=True, sha="saved"),
+        list_repo_tree=lambda *args, **kwargs: [SimpleNamespace(path=path.as_posix(), blob_id=blob, lfs=None)],
+        create_commit=lambda *args, **kwargs: pytest.fail("must not upload an older manifest"),
+    )
+    monkeypatch.setattr(checks, "HfApi", lambda **kwargs: api)
+    monkeypatch.setattr(checks, "hf_hub_download", lambda *args, **kwargs: saved)
+    monkeypatch.setattr(checks, "ROOT", tmp_path)
+    monkeypatch.setenv("HF_TOKEN", "synthetic")
+    monkeypatch.setenv("TTALLOC_HF_REPO", "synthetic/private")
+    with pytest.raises(checks.CheckpointError, match="newer or divergent"):
+        checks.publish({tmp_path / path: b"part-0\n"}, verify=True)
 
 
 @pytest.mark.parametrize("job", JOBS, ids=lambda p: p.stem)

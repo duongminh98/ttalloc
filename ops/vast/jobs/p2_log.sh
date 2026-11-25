@@ -1,6 +1,7 @@
 # P2 bước chạy 1: dữ liệu thăm dò. train 500 câu × 4 seed, toàn bộ val × 8 seed; validate-logs.
-# Cần answer.mode đã chốt trong configs/experiments/qwen3.yaml (ADR). Chạy tiếp được nếu máy bị ngắt.
+# Dùng cấu hình vận hành đã đo ở pilot và cùng log_hash với qwen3.yaml.
 source ops/vast/jobs/common.sh
+EXP=configs/experiments/p1_safe.yaml
 step "log val x8"
 ttalloc log --exp "$EXP" --split val --seeds 0-7
 step "validate-logs val"
