@@ -1,5 +1,7 @@
 # Tiến độ
 
+**27/11/2026 — Chạy thử tăng tập huấn luyện từ 500 lên 1.000 câu.** Người dùng đã duyệt tối đa 15 giờ và 3,65 USD chi phí mới. Đã xác minh checksum 1.218 tệp checkpoint và dùng lại 2.000 chuỗi đã có. Job `p2_extend_train` chỉ ghi `train`, giữ 4 seed mỗi câu và chạy theo cùng thứ tự đã khóa. Máy `62727604` dùng offer `25495503` ở Séc, RTX 3090 đã xác minh, 0,21089 USD/giờ. Hạn thu hồi 13:40:47 giờ Việt Nam, với dự toán 3,39 USD gồm mạng, hoặc 3,64 USD khi cộng biên dừng 0,25 USD. Cloud xác nhận job đang ghi dữ liệu và thấy 2.551/4.000 chuỗi đã đồng bộ lúc 03:10. Watcher poll mỗi 300 giây khi ổn định. Có quy trình CPU chờ thu hồi máy và xác minh đủ 4.000 chuỗi trước khi huấn luyện lại và so sánh G1 trên cùng tập `val`.
+
 **26/11/2026 — Đã chạy xong P2 đến cổng G1. G1 không đạt, chờ quyết định về hướng tiếp theo.** Bộ ước lượng đã được huấn luyện trên 2.000 chuỗi của 500 câu. Tập xác thực có 3.200 chuỗi của 400 câu, với 24.821 điểm quyết định trong bảng tính trước. Các review [P2a](review/P2a.md), [P2b](review/P2b.md) và [P2c](review/P2c.md) đã đạt. Kiểm thử CPU đạt 298 bài, kiểm thử thống kê `slow`, Ruff và mypy cũng đạt.
 
 | Tiêu chí G1 | Kết quả | Ngưỡng | Đánh giá |
