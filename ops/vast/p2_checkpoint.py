@@ -25,14 +25,16 @@ class CheckpointError(ValueError):
     pass
 
 
-def checkpoint(split: str, *, complete: bool) -> dict[Path, bytes | Path]:
+def checkpoint(split: str, *, complete: bool, train_limit: int = 500) -> dict[Path, bytes | Path]:
     cfg = load_config(CONFIG)
     assert cfg.model is not None
     store = LogStore.for_split(cfg.model, split)
     qids = hash_order(read_split(split), split)
     seeds = range(8) if split == "val" else range(4)
-    expected = {(q, s) for q in (qids if split == "val" else qids[:500]) for s in seeds}
+    expected = {(q, s) for q in (qids if split == "val" else qids[:train_limit]) for s in seeds}
     pilot = {(q, s) for q in qids[:100] for s in (0, 1)} if split == "val" else set()
+    if split == "train" and train_limit > 500:
+        pilot = {(q, s) for q in qids[:500] for s in seeds}
     raw = store.manifest_path.read_bytes() if store.manifest_path.is_file() else b""
     # The writer can be appending during a periodic sync. Publish only finished lines.
     manifest = raw[:raw.rfind(b"\n") + 1]
@@ -69,6 +71,8 @@ def checkpoint(split: str, *, complete: bool) -> dict[Path, bytes | Path]:
         report = json.loads(report_bytes)
         if report["n_chains"] != len(expected) or "schema_error" in report:
             raise CheckpointError(f"{split}: validation report is incomplete or has a schema error")
+        if train_limit > 500 and report["pass_rate"] < 0.95:
+            raise CheckpointError(f"{split}: validation pass rate below 95%")
         files[path] = report_bytes
         print(f"P2 validation {split}: {report['pass_rate']:.1%}", flush=True)
     print(f"P2 checkpoint {split}: {len(keys)}/{len(expected)}", flush=True)
@@ -130,8 +134,9 @@ def main() -> int:
     mode = sys.argv[1]
     if mode not in {"restore-check", "sync", "finalize"}:
         raise CheckpointError("invalid P2 checkpoint mode")
-    files = checkpoint("val", complete=mode == "finalize")
-    files.update(checkpoint("train", complete=mode == "finalize"))
+    extending = os.environ.get("TTALLOC_JOB") == "p2_extend_train"
+    files = checkpoint("val", complete=mode == "finalize" or extending)
+    files.update(checkpoint("train", complete=mode == "finalize", train_limit=1000 if extending else 500))
     if mode != "restore-check":
         publish(files, verify=mode == "finalize")
     return 0

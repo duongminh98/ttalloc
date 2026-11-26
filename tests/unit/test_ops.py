@@ -86,6 +86,16 @@ def test_p2_checkpoint_refuses_to_replace_newer_remote_manifest(
         checks.publish({tmp_path / path: b"part-0\n"}, verify=True)
 
 
+def test_p2_extension_requires_the_original_training_checkpoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checks = _load("ops/vast/p2_checkpoint.py")
+    monkeypatch.setattr(LogStore, "for_split", lambda *_: LogStore(tmp_path))
+    monkeypatch.setattr(checks, "read_split", lambda _: [f"q{i}" for i in range(1000)])
+    with pytest.raises(checks.CheckpointError, match="incomplete or outside"):
+        checks.checkpoint("train", complete=False, train_limit=1000)
+
+
 @pytest.mark.parametrize("job", JOBS, ids=lambda p: p.stem)
 def test_job_uses_existing_commands_and_configs(job: Path) -> None:
     cmds = _commands()

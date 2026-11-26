@@ -145,7 +145,7 @@ def main() -> int:
                 import shutil
                 shutil.copyfile(job_log, log_path)
             timeout = max(1, min(sync_seconds, deadline - time.time() - 20))
-            if job == "p2_log":
+            if job in {"p2_log", "p2_extend_train"}:
                 if not bounded_p2_sync(timeout, receipt_path, log_path):
                     print("P2 final synchronization incomplete", flush=True)
             else:

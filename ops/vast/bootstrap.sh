@@ -27,7 +27,8 @@ MAX_ATTEMPTS="${TTALLOC_MAX_ATTEMPTS:-4}"
 LOG=/root/job.log
 SYNC_PATHS="data/logs data/questions data/estimators data/tables runs docs/test-log.md"
 export PYTHONUNBUFFERED=1 HF_HUB_ENABLE_HF_TRANSFER=0
-if [ "$JOB" = p2_log ]; then
+uses_p2_checkpoint() { [[ "$JOB" = p2_log || "$JOB" = p2_extend_train ]]; }
+if uses_p2_checkpoint; then
   LOG_EVERY="${TTALLOC_LOG_EVERY:-300}"
   export HF_HUB_DISABLE_XET="${HF_HUB_DISABLE_XET:-1}"
 fi
@@ -35,7 +36,7 @@ fi
 hf() { python3 ops/hf_sync.py "$@"; }
 status() { hf set-status "$JOB" "$1" "${2:-}" >/dev/null 2>&1 || true; }
 sync_up() {
-  if [ "$JOB" = p2_log ]; then
+  if uses_p2_checkpoint; then
     python3 ops/vast/p2_checkpoint.py sync
   else
     hf push $SYNC_PATHS -m "sync $JOB $(date +%H:%M)" >/dev/null 2>&1
@@ -46,7 +47,7 @@ install() {
   # Cài ttalloc và các phụ thuộc còn thiếu; không đụng vào torch và vllm có sẵn trong image.
   find ops -name '*.sh' -exec sed -i 's/\r$//' {} +
   local test_deps=(pytest hypothesis)
-  if [ "$JOB" = p1_finish ] || [ "$JOB" = p2_log ]; then test_deps=(); fi
+  if [ "$JOB" = p1_finish ] || uses_p2_checkpoint; then test_deps=(); fi
   python3 -m pip install -q -e . "${test_deps[@]}"
 }
 
@@ -58,7 +59,7 @@ python3 -c "import vllm, torch; print('vllm', vllm.__version__, 'torch', torch._
   || { status failed "import vllm lỗi"; put_log; exit 1; }
 
 # Lấy lại dữ liệu đã có (logger chạy tiếp từ các khóa đã ghi nếu máy trước bị ngắt).
-if [ "$JOB" = p2_log ]; then
+if uses_p2_checkpoint; then
   if ! hf pull data/logs/qwen3_1_7b/val data/logs/qwen3_1_7b/train || ! python3 ops/vast/p2_checkpoint.py restore-check; then
     status failed "khôi phục checkpoint P2 lỗi"
     put_log
@@ -79,7 +80,7 @@ for ATTEMPT in $(seq 1 "$MAX_ATTEMPTS"); do
   status running "lần $ATTEMPT: ops/vast/jobs/$JOB.sh (mã ${REV:0:12})"
   bash "ops/vast/jobs/$JOB.sh"
   RC=$?
-  if [ "$JOB" != p2_log ]; then sync_up || echo "sync lỗi (thử lại lần sau)"; fi
+  if ! uses_p2_checkpoint; then sync_up || echo "sync lỗi (thử lại lần sau)"; fi
   put_log
   [ "$RC" -eq 0 ] && break
   [ "$ATTEMPT" -ge "$MAX_ATTEMPTS" ] && break
@@ -100,7 +101,7 @@ for ATTEMPT in $(seq 1 "$MAX_ATTEMPTS"); do
 done
 
 kill "$SYNC_PID" "$LOG_PID" 2>/dev/null
-if [ "$JOB" = p2_log ]; then
+if uses_p2_checkpoint; then
   # Publish from the completed immutable checkpoint, then verify at the resulting revision.
   if [ "$RC" -eq 0 ]; then
     python3 ops/vast/p2_checkpoint.py finalize || RC=2
