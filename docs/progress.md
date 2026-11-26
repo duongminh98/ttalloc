@@ -1,5 +1,23 @@
 # Tiến độ
 
+**26/11/2026 — Đã chạy xong P2 đến cổng G1. G1 không đạt, chờ quyết định về hướng tiếp theo.** Bộ ước lượng đã được huấn luyện trên 2.000 chuỗi của 500 câu. Tập xác thực có 3.200 chuỗi của 400 câu, với 24.821 điểm quyết định trong bảng tính trước. Các review [P2a](review/P2a.md), [P2b](review/P2b.md) và [P2c](review/P2c.md) đã đạt. Kiểm thử CPU đạt 298 bài, kiểm thử thống kê `slow`, Ruff và mypy cũng đạt.
+
+| Tiêu chí G1 | Kết quả | Ngưỡng | Đánh giá |
+|---|---:|---:|---|
+| AUROC của xác suất trả lời đúng khi dừng | 0,8700 | ≥ 0,75 | Đạt |
+| ECE lớn nhất qua các mốc dự báo | 0,04970 | ≤ 0,05 | Đạt |
+| Spearman của lợi ích khi suy luận thêm | 0,1877 | ≥ 0,30 | Không đạt |
+| Chênh lệch tốt nhất của M3 so với DEER đã hiệu chỉnh trên toàn bộ `val` | +0,83 điểm phần trăm ở ngân sách 40%, CI hiệu chỉnh 98,75% [−1,10; +3,03] | ≥ +2 điểm phần trăm và cận dưới > 0 | Không đạt |
+| Tỉ lệ chuỗi xác thực hợp lệ | 100% | ≥ 95% | Đạt |
+
+Mô phỏng có 57 tổ hợp phương pháp, mức ngân sách và lô, với 200 lượt rút mỗi tổ hợp. Cả 11.400 lượt đều trong quỹ token. Theo ADR-024, lô phụ `easy100` ở mức 20% được bỏ cho cả ba phương pháp vì 7/200 lượt rút có quỹ dưới mức cần dự trữ. Bốn mức ngân sách trên toàn bộ `val` đều có đủ kết quả. Đường cong cho thấy 71% câu đạt mức tăng xác suất đúng tối thiểu của study và 4% câu suy giảm từ điểm tốt nhất đến cuối đường cong, với ngưỡng 0,20 trong cả hai phép tính.
+
+Mô phỏng có bốn khác biệt với chạy thật. Điểm dừng theo độ dài được làm tròn xuống điểm đã ghi gần nhất, tối đa `log.l_max` token. Khoảng cách điểm quyết định của logger và bộ điều khiển khác nhau nên mô phỏng có thể chọn từ chuyển ý đã ghi kế tiếp. Chạy thật sinh chuỗi mới và có biến thiên do lấy mẫu. Thời gian, đồng bộ và hiệu ứng KV cache cần đo trực tiếp.
+
+Từ 250 lên 500 câu huấn luyện, log-loss giảm từ 0,48284 xuống 0,47128, tương đương 2,39%. ADR-015 đề xuất tăng lên 1.000 câu nếu tiếp tục hướng này. Phần bổ sung là 2.000 chuỗi mới. Dùng 12,92 triệu token sinh ở phần `train` hiện tại, tốc độ pilot 306 token/giây, 10% dự phòng, 0,5 giờ khởi tạo và giá máy cùng mạng ở đợt P2, dự toán khoảng 13,4 giờ và 3,26 USD, cần khoảng 3,51 USD nếu giữ biên dừng 0,25 USD. Đây là dự toán theo đơn giá cũ. Learning curve đo log-loss và AUROC. Tác động của dữ liệu thêm lên hai tiêu chí G1 chưa đạt vẫn cần kiểm chứng. Cloud xác nhận còn 0 máy thuê.
+
+Mã mô phỏng đã dùng được lưu ở `c142ee5`. Run được tạo trước khi commit phần sửa nên `meta.json` ghi `dirty` trên base `0bbc986`. Đã đối chiếu checksum của 51 tệp kết quả G1, cùng các hiện vật chính của bộ ước lượng và đường cong trên kho riêng. [Cổng G1](https://huggingface.co/datasets/duongminh98/ttalloc-data/blob/bd8194289359234db50e0224c1aa0a8d6f4edea3/runs/20261126-162104_sim-g1_qwen3_1_7b_c3124b2e2e2c/gate_g1.md) · [Bảng và hình](https://huggingface.co/datasets/duongminh98/ttalloc-data/tree/bd8194289359234db50e0224c1aa0a8d6f4edea3/runs/20261126-162104_sim-g1_qwen3_1_7b_c3124b2e2e2c/report) · [E1](https://huggingface.co/datasets/duongminh98/ttalloc-data/blob/4d7e62855ce4e82d5f714887a786b46f2a915e04/runs/20261126-161832_estimator-eval-val_acb5964ad544/eval.json) · [Learning curve](https://huggingface.co/datasets/duongminh98/ttalloc-data/blob/4d7e62855ce4e82d5f714887a786b46f2a915e04/runs/20261126-161420_estimator-learning-curve_15c2dc83ec83/learning_curve.json) · [Đường cong theo độ khó](https://huggingface.co/datasets/duongminh98/ttalloc-data/blob/4d7e62855ce4e82d5f714887a786b46f2a915e04/runs/20261126-162042_study-curves-val_acb5964ad544/curves.png).
+
 **26/11/2026 — Hoàn tất ghi dữ liệu P2.** Kho hiện vật có đủ 3.200 chuỗi `val` và 2.000 chuỗi `train`, đúng toàn bộ khóa câu–seed dự kiến. Hai báo cáo `validate.json` đều ghi tỉ lệ đạt 100%. Biên nhận `runs/guard-62533377.json` ghi `done` lúc 19:37:27 giờ Việt Nam sau khoảng 22,05 giờ thuê máy thay thế. Vast xác nhận 0 máy và chi phí P2 cộng dồn 4,53 USD tại thời điểm kiểm tra. Tệp trạng thái vẫn hiện `starting` sau khi job đã kết thúc. Kết quả được xác nhận từ biên nhận guard, manifest, báo cáo kiểm tra và danh sách máy. Phần huấn luyện và đánh giá G1 còn ở phía CPU.
 
 **25/11/2026 — Khởi chạy ghi dữ liệu P2.** Người dùng duyệt tối đa 34,5 giờ, trần 8,00 USD và biên dừng 0,25 USD. Máy đầu `62531257` dừng ở bước cài gói và guard không gọi được API Vast từ máy. Cloud đã xác nhận thu hồi máy đầu trước khi thuê máy thay thế `62533377`. Hạn thu hồi là 07:47:20 ngày 27/11 giờ Việt Nam. Dự toán cộng dồn tại lúc thuê máy thay thế là 7,44 USD, gồm mạng dự phòng. Job dùng mã `b3d4854`, khôi phục pilot, chuyển sang `log val x8` và đã đồng bộ ít nhất 268 khóa xác thực, gồm 68 khóa mới. Kiểm tra từ kho hiện vật cho thấy manifest và các tệp tương ứng có đủ. Watcher Cloud theo dõi mỗi 300 giây khi ổn định. Chưa đến bước ghi train, huấn luyện hoặc đánh giá G1.
@@ -91,7 +109,8 @@ Audit và báo cáo đã được kiểm tra tính toàn vẹn, lưu local/HF; b
 | P2.T9–T11 | mã xong | | LoggedSource, bảng tính sẵn, RhoProvider, B2/M2/M3 |
 | P2.T13–T15 | mã xong | | Hiệu chỉnh B2 (ADR-011), thành phần lô, `sim run` |
 | P2.T17–T20 | mã xong | | Thống kê, báo cáo, cổng G1/G2, study curves |
-| P2, bước chạy 1–4 | chưa | | Vast `p2_log`; phần còn lại chạy trên CPU (`configs/experiments/g1.yaml`) |
+| P2a, P2b, P2c (review) | đạt | `c142ee5` | Báo cáo trong `docs/review/` |
+| P2, bước chạy 1–4 | đã chạy đến G1, chờ quyết định | | G1 không đạt ở xếp hạng lợi ích và chênh lệch độ chính xác |
 | P3.T3–T6 | mã xong | | Ablation (19 config ở `configs/experiments/e4/`), `tune`, `lock`, `eval-test`, config E1–E4 |
 | P3, bước chạy 1–4 | chưa | | Vast `p3_log`; phần còn lại trên CPU |
 | P4.T1–T4 | mã xong | | `online run`, kiểm thử phát lại (`tests/integration/test_p4_replay.py`), smoke GPU, `e5_online.yaml`, `gate g3` |
