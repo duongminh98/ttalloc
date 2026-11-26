@@ -11,14 +11,31 @@ import pytest
 
 from sim_helpers import synth_cfg, synth_chains
 from ttalloc.config import DecisionPointCfg, EstimatorCfg
+from ttalloc.engine.live_source import LocalConf
 from ttalloc.estimator.dataset import build_dataset, label_at, samples_for_chain
 from ttalloc.estimator.evaluate import auroc, ece, evaluate
 from ttalloc.estimator.rho import RHO_REPORT_SCALE, estimate_omega, rho_hstar
 from ttalloc.estimator.train import Estimator, group_folds, train_estimator
 from ttalloc.features.events import canonical_points
-from ttalloc.features.extract import feature_names
+from ttalloc.features.extract import ProbeObs, feature_names, same_answer
 
 CFG = synth_cfg()
+
+
+def test_local_conf_uses_only_complete_windows() -> None:
+    conf = LocalConf(3)
+    conf.extend([-2.0, -1.0])
+    assert conf.min_upto(2) is None
+    conf.extend([-3.0, -5.0, -1.0])
+    assert conf.min_upto(3) == -2.0
+    assert conf.min_upto(4) == -3.0
+    assert conf.min_upto(5) == -3.0
+
+
+def test_equivalent_probes_with_different_key_types() -> None:
+    a = ProbeObs(0, 0.9, 0.9, "str:A", "A", 1, "choice", True)
+    b = ProbeObs(5, 0.9, 0.9, "expr:A", r"\textbf{A}", 1, "choice", True)
+    assert same_answer(a, b)
 
 
 @pytest.fixture(scope="module")

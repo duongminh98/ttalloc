@@ -43,7 +43,7 @@ def build_batch(questions: list[Question], spec: BatchCfg, rng: np.random.Genera
         if not spec.sources:
             raise ValueError("lô mix cần `sources`, ví dụ {aime_2024: 30, math500: 100}")
         out: list[str] = []
-        for ds, k in spec.sources.items():
+        for ds, k in sorted(spec.sources.items()):
             pool = [q for q in questions if q.dataset == ds]
             if len(pool) < k:
                 raise ValueError(f"lô mix: {ds} có {len(pool)} câu, cần {k}")

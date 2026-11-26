@@ -71,18 +71,12 @@ class ProbeObs:
 
 
 def same_answer(a: ProbeObs, b: ProbeObs) -> bool:
-    """Hai đáp án thử trùng nhau khi khóa bằng nhau, hoặc cả hai là biểu thức và `equivalent` trả về True (A5).
-
-    Chỉ gọi `equivalent` khi cả hai khóa là biểu thức đã phân tích được: khóa dạng chuỗi khác nhau gần như không bao giờ
-    tương đương, và bỏ qua chúng tránh gọi math_verify trên đáp án rác.
-    """
+    """Hai đáp án thử trùng nhau khi khóa bằng nhau hoặc bộ chấm xác nhận tương đương (A5)."""
     if a.key == b.key:
         return True
-    if a.key.startswith("expr:") and b.key.startswith("expr:"):
-        from ttalloc.data.grading import equivalent
+    from ttalloc.data.grading import equivalent
 
-        return equivalent(a.raw, b.raw)
-    return False
+    return equivalent(a.raw, b.raw)
 
 
 def ols_slope(xs: list[float], ys: list[float]) -> float:

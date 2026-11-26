@@ -117,7 +117,7 @@ Theo [ADR-023](../docs/decisions.md#adr-023-nới-biên-độ-chính-xác-cho-qu
 | 3 | `uv run ttalloc table build --exp configs/experiments/tune_val.yaml --split val` rồi `uv run ttalloc tune --exp configs/experiments/tune_val.yaml` | CPU | 50 cấu hình mỗi phương pháp. Điền thư mục chạy vào `tuned_from` của `configs/experiments/e2_main.yaml` |
 | 4 | `uv run ttalloc lock --exp configs/experiments/e2_main.yaml` | CPU | **[dừng]** người dùng xem `configs/locked/e2_main_qwen3_1_7b.yaml` rồi commit |
 | 5 | `uv run ttalloc eval-test --exp configs/locked/e2_main_qwen3_1_7b.yaml --approved-by <tên>` | CPU | E2 (và đọc E3 theo thứ tự B2 → M2 → M3). Lệnh tự dựng bảng test_main nếu chưa có |
-| 6 | `uv run ttalloc estimator eval --split test_main --exp configs/locked/e2_main_qwen3_1_7b.yaml` | CPU | E1 trên test_main (chỉ sau khi khóa) |
+| 6 | `uv run ttalloc eval-test --estimator-only --exp configs/locked/e2_main_qwen3_1_7b.yaml --approved-by <tên>` | CPU | E1 trên test_main (chỉ sau khi khóa và duyệt) |
 | 7 | Với mỗi `configs/experiments/e4/<x>.yaml`: `estimator train` (nếu tệp ghi "học lại"), `lock`, `eval-test` | CPU | E4. Có 19 biến thể; chạy theo nhóm người dùng chọn |
 | 8 | `uv run ttalloc report --runs runs/<eval-test-e2...> [runs/<eval-test-e4...> ...] --est-eval runs/<estimator-eval-test_main...>/eval.json --out reports/p3` | CPU | Bảng và hình |
 | 9 | `uv run ttalloc gate g2 --runs runs/<eval-test-e2...>` | CPU | **[dừng]** |

@@ -32,7 +32,11 @@ def load_logged(
         raise LogHashMismatch(
             f"{store.root}: log_hash {meta['log_hash']} khác config hiện hành {expected_log_hash} (I9)"
         )
-    return chains_from_tables(store.read_traces(), store.read_points()), meta
+    traces = store.read_traces()
+    if set(traces["log_hash"].unique().to_pylist()) - {meta["log_hash"]}:
+        raise LogHashMismatch(f"{store.root}: log_hash của dòng trace không khớp metadata (I9)")
+    window = int(meta.get("config", {}).get("features", {}).get("local_window", 0))
+    return chains_from_tables(traces, store.read_points(), window), meta
 
 
 @dataclass

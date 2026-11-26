@@ -10,8 +10,10 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 
 from ttalloc.config import ExperimentCfg, MethodCfg
+from ttalloc.controller.budget import Pool
 from ttalloc.controller.runner import BatchResult
 from ttalloc.logging.schema import PER_QUESTION_SCHEMA, to_table
 from ttalloc.logging.store import atomic_write_table
@@ -103,6 +105,7 @@ def run_experiment(
 ) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     cells: list[dict[str, Any]] = []
+    skipped: list[dict[str, Any]] = []
     t_start = time.time()
     for split in cfg.splits:
         env = envs[split]
@@ -110,6 +113,19 @@ def run_experiment(
             bname = batch_name(batch)
             for alpha in cfg.alphas:
                 draws = env.draws(batch, alpha, cfg.sim.draws)
+                if cfg.sim.skip_infeasible_exploratory_batches and batch.composition != "all":
+                    shortages = [
+                        (d.draw, -pool.available()) for d in draws
+                        if (pool := Pool(d.budget, env.c_ans_max, env.c_probe_max, cfg.dp.b_min,
+                                         n_waiting=len(d.keys))).available() < 0
+                    ]
+                    if shortages:
+                        skipped.append({
+                            "split": split, "batch": bname, "alpha": alpha, "reason": "infeasible_budget",
+                            "n_draws": len(draws), "shortfalls": shortages,
+                        })
+                        log(f"{split}/{bname} alpha={alpha}: {len(shortages)}/{len(draws)} draws below reserve")
+                        continue
                 for m in cfg.methods:
                     t0 = time.time()
                     cell: dict[str, Any] = {"split": split, "batch": bname, "alpha": alpha, "method": m.id}
@@ -134,9 +150,17 @@ def run_experiment(
                         f"spend={cell['spend_ratio']:.3f} ({cell['seconds']}s)"
                     )
     atomic_write_table(to_table(rows, PER_QUESTION_SCHEMA), run_dir / "per_question.parquet")
+    natural = [
+        {"split": split, "qid": k.qid, "seed": k.seed, "nat_correct": c.nat_correct}
+        for split, env in envs.items() for k, c in env.chains.items() if c.natural_end and c.nat_correct is not None
+    ]
+    pd.DataFrame(natural, columns=["split", "qid", "seed", "nat_correct"]).to_parquet(
+        run_dir / "natural_reference.parquet", index=False,
+    )
     summary = {
         "name": cfg.name,
         "cells": cells,
+        "skipped_cells": skipped,
         "hashes": hashes,
         "seconds": round(time.time() - t_start, 1),
         "known_sim_live_gaps": "PLAN mục 7.6: length làm tròn xuống điểm đã ghi; log.m khác dp.m; "

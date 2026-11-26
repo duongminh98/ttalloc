@@ -161,6 +161,8 @@ class SimCfg(_Cfg):
     workers: int = 1  # số tiến trình chạy song song theo lần rút
     n_boot: int = 2000
     calib_draws: int | None = 50  # số lần rút dùng khi hiệu chỉnh hạn mức B2 (A11); None: mọi lần rút (ADR-011)
+    skip_infeasible_exploratory_batches: bool = False
+    required_seeds: list[int] = Field(default_factory=list)
 
 
 class TuneCfg(_Cfg):

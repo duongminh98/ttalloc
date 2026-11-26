@@ -17,10 +17,11 @@ from ttalloc.config import BatchCfg, DecisionPointCfg, MethodCfg, load_config
 from ttalloc.data.batches import build_batch, level_counts
 from ttalloc.estimator.dataset import build_dataset
 from ttalloc.estimator.train import train_estimator
+from ttalloc.eval.curves import curve_stats, plot_curves
 from ttalloc.eval.gates import gate_g1, gate_g2, gate_g3, gate_markdown
-from ttalloc.eval.metrics import auc_over_alpha, cell_table, tokens_saved_vs
+from ttalloc.eval.metrics import auc_over_alpha, cell_table, difficulty_bins, tokens_saved_vs
 from ttalloc.eval.report import build_report
-from ttalloc.eval.stats import acceptance_band, mcnemar_test, paired_bootstrap
+from ttalloc.eval.stats import acceptance_band, compare_methods, mcnemar_test, paired_bootstrap
 from ttalloc.features.curve import EmpiricalCurves
 from ttalloc.features.extract import FeatureState, feature_names
 from ttalloc.locking import NotLocked, check_locked, lock, record_eval
@@ -96,12 +97,15 @@ def test_on_stop_best_probe_and_vote() -> None:
 def test_logged_source_refuses_hash_mismatch(tmp_path: Path) -> None:
     tr, pt = make_logs(3, [0], np.random.default_rng(0))
     store = LogStore(tmp_path / "synth" / "val")
-    store.init("abc", {"c_ans_max": C_ANS_MAX})
+    store.init("synth", {"c_ans_max": C_ANS_MAX})
     store.write_part(tr.to_pylist(), pt.to_pylist())
-    chains, meta = load_logged("synth", "val", "abc", logs_dir=tmp_path)
+    chains, meta = load_logged("synth", "val", "synth", logs_dir=tmp_path)
     assert len(chains) == 3 and meta["c_ans_max"] == C_ANS_MAX
     with pytest.raises(LogHashMismatch):
         load_logged("synth", "val", "xyz", logs_dir=tmp_path)
+    store.meta_path.write_text(json.dumps({"log_hash": "abc"}), encoding="utf-8")
+    with pytest.raises(LogHashMismatch, match="trace"):
+        load_logged("synth", "val", "abc", logs_dir=tmp_path)
 
 
 def test_logged_source_rejects_advance_after_end() -> None:
@@ -348,13 +352,13 @@ def test_paired_bootstrap_basic() -> None:
 def test_bootstrap_coverage() -> None:
     rng = np.random.default_rng(1)
     hits = 0
-    for _ in range(300):
+    for _ in range(500):
         p = rng.uniform(0.2, 0.8, 200)
         a = rng.random((4, 200)) < p
         b = rng.random((4, 200)) < p
-        r = paired_bootstrap(a, b, rng, 400, 0.9)
+        r = paired_bootstrap(a, b, rng, 2000, 0.95)
         hits += r["lo"] <= 0 <= r["hi"]
-    assert 0.85 <= hits / 300 <= 0.95
+    assert 0.92 <= hits / 500 <= 0.98
 
 
 def test_auc_and_tokens_saved() -> None:
@@ -385,8 +389,9 @@ def _pq(win: str, lose: str, n_draws: int = 4, nq: int = 60) -> pd.DataFrame:
 
 def test_gate_g2_pass_and_fail() -> None:
     rng = np.random.default_rng(0)
-    assert gate_g2(_pq("M2", "B2"), rng, 300)["pass"]
-    res = gate_g2(_pq("B2", "M2"), rng, 300)
+    assert not gate_g2(_pq("M2", "B2"), rng, 300)["pass"]
+    assert gate_g2(_pq("M2", "B2").assign(split="test_main"), rng, 300)["pass"]
+    res = gate_g2(_pq("B2", "M2").assign(split="test_main"), rng, 300)
     assert not res["pass"] and "KHÔNG ĐẠT" in gate_markdown(res)
 
 
@@ -396,6 +401,30 @@ def test_gate_g1_pass_and_fail() -> None:
     assert gate_g1(good, _pq("M3", "B2"), {"pass_rate": 0.99}, rng, 300)["pass"]
     assert not gate_g1({**good, "auroc_q0": 0.6}, _pq("M3", "B2"), {"pass_rate": 0.99}, rng, 300)["pass"]
     assert not gate_g1(good, _pq("B2", "M3"), {"pass_rate": 0.99}, rng, 300)["pass"]
+    assert not gate_g1(good, _pq("M3", "B2").assign(batch="easy100"), {"pass_rate": 0.99}, rng, 300)["pass"]
+
+
+def test_statistics_reject_unpaired_seed_or_draw() -> None:
+    pq = _pq("M3", "B2", n_draws=2, nq=3).assign(seed=0)
+    rng = np.random.default_rng(0)
+    assert compare_methods(pq, "M3", "B2", 0.3, rng, 20, 0.95)["diff"] > 0
+    with pytest.raises(ValueError, match="không ghép cặp"):
+        compare_methods(pq.iloc[:-1], "M3", "B2", 0.3, rng, 20, 0.95)
+    pq.loc[0, "seed"] = 1
+    with pytest.raises(ValueError, match="không ghép cặp"):
+        compare_methods(pq, "M3", "B2", 0.3, rng, 20, 0.95)
+
+
+def test_curves_and_groups_known_values(tmp_path: Path) -> None:
+    df = pd.DataFrame({"qid": ["a", "b", "c"], "b_0": [0, 0.25, 0], "b_5": [0, 1, 0.3], "b_10": [0, 0.5, 0.8]})
+    groups = difficulty_bins(df.assign(difficulty=[2, None, None]), {"b": 0.5})
+    assert list(groups) == ["L2", "nat[0.25,0.75]", "nat_na"]
+    stats = curve_stats(df, [0, 5, 10], 10, 0.25, groups)
+    assert stats["overall"]["gain_rate"] == pytest.approx(2 / 3)
+    assert stats["overall"]["overthinking_rate"] == pytest.approx(1 / 3)
+    assert stats["by_group"]["L2"]["b90_quantiles"]["50"] == 0
+    plot_curves(stats, tmp_path / "curves.png")
+    assert (tmp_path / "curves.png").read_bytes().startswith(b"\x89PNG")
 
 
 def test_gate_g3(tmp_path: Path) -> None:

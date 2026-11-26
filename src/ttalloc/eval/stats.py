@@ -45,17 +45,18 @@ def compare_methods(
     B = sub[sub.method == m_b]
     if A.empty or B.empty:
         raise ValueError(f"thiếu dữ liệu cho {m_a} hoặc {m_b} ở alpha={alpha}")
-    same_q = A.groupby("draw").qid.apply(frozenset).nunique() == 1
-    if same_q:
-        pa = A.pivot_table(index="draw", columns="qid", values="correct", aggfunc="first").astype(float)
-        pb = B.pivot_table(index="draw", columns="qid", values="correct", aggfunc="first").astype(float)
-        draws = pa.index.intersection(pb.index)
-        pa, pb = pa.loc[draws], pb.loc[draws, pa.columns]
-        return paired_bootstrap(pa.to_numpy(), pb.to_numpy(), rng, n_boot, level)
-    acc_a = A.groupby("draw").correct.mean()
-    acc_b = B.groupby("draw").correct.mean()
-    draws = acc_a.index.intersection(acc_b.index)
-    return bootstrap_over_draws(acc_a.loc[draws].to_numpy(), acc_b.loc[draws].to_numpy(), rng, n_boot, level)
+    keys = ["draw", "qid"]
+    pair = [c for c in ("seed", "budget") if c in sub]
+    left = A.set_index(keys).sort_index()
+    right = B.set_index(keys).sort_index()
+    if not left.index.is_unique or not right.index.is_unique:
+        raise ValueError(f"khóa ghép cặp trùng tại alpha={alpha}")
+    if not left.index.equals(right.index) or not left[pair].equals(right[pair]):
+        raise ValueError(f"lần rút, câu hỏi, seed hoặc ngân sách không ghép cặp tại alpha={alpha}")
+    # Averaging within qid keeps the resampling unit a question even when batches change by draw.
+    paired = left.correct.astype(float) - right.correct.astype(float)
+    by_question = paired.groupby(level="qid").mean().to_numpy()[None, :]
+    return paired_bootstrap(by_question, np.zeros_like(by_question), rng, n_boot, level)
 
 
 def mcnemar_test(a: np.ndarray, b: np.ndarray) -> dict[str, float]:

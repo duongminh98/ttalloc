@@ -97,6 +97,12 @@ def log_hash(cfg: ExperimentCfg, model_cfg: ModelCfg, prompts: PromptSet) -> str
         "local_conf": [cfg.features.local_conf, cfg.features.local_window],
         "prompts": prompts.digest(),
     }
+    legacy = hashlib.sha256(json.dumps(blob, sort_keys=True).encode("utf-8")).hexdigest()[:12]
+    behavior = (model_cfg.family, model_cfg.enable_thinking, model_cfg.think_end)
+    # Preserve the published Qwen checkpoint only for its recorded generation behavior.
+    if legacy == "4c7298df1c40" and behavior == ("qwen3", True, "</think>"):
+        return legacy
+    blob["model_prompt_behavior"] = behavior
     return hashlib.sha256(json.dumps(blob, sort_keys=True).encode("utf-8")).hexdigest()[:12]
 
 

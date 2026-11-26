@@ -14,14 +14,17 @@ from sim_helpers import C_ANS_MAX, C_PROBE_MAX, synth_cfg, synth_env
 from ttalloc.config import DecisionPointCfg, MethodCfg
 from ttalloc.controller.budget import BudgetExceeded, InfeasibleBudget, Pool, guard
 from ttalloc.controller.runner import BatchResult, RunnerCfg, run_batch
+from ttalloc.estimator.dataset import build_dataset
 from ttalloc.estimator.rho import rho_hstar
-from ttalloc.features.extract import FeatureState
+from ttalloc.estimator.train import Estimator, train_estimator
+from ttalloc.features.extract import FeatureState, feature_names
 from ttalloc.policies.base import tie_key
 from ttalloc.policies.deer import DeerPolicy
 from ttalloc.policies.price import PricePolicy, adaptive_price
 from ttalloc.sim.logged_source import LoggedSource
-from ttalloc.sim.providers import CurveRhoProvider
-from ttalloc.types import Decision, ProbeResult, QuestionState, TraceKey
+from ttalloc.sim.providers import CurveRhoProvider, EstimatorRhoProvider, TableRhoProvider
+from ttalloc.sim.table import build_table, canonical_paths
+from ttalloc.types import Decision, ProbeResult, QuestionState, RhoProvider, TraceKey
 
 ENV = synth_env(n=16, seeds=[0, 1, 2], seed=3)
 DP = DecisionPointCfg()
@@ -361,10 +364,20 @@ class Recording:
         return out
 
 
-@pytest.mark.parametrize("which", ["deer", "price"])
-def test_non_anticipation(which: str) -> None:
+@pytest.fixture(scope="module")
+def prefix_estimator() -> Estimator:
+    cfg = ENV.cfg
+    data = build_dataset(ENV.chains, cfg.dp, cfg.features, cfg.estimator.h_train)
+    est, _ = train_estimator(data, feature_names(), cfg.estimator)
+    return est
+
+
+@pytest.mark.parametrize("which", ["deer", "price", "estimator", "table"])
+def test_non_anticipation(which: str, prefix_estimator: Estimator) -> None:
     """I4: cắt chuỗi đang mô phỏng sau điểm j không đổi các quyết định tại các điểm <= j."""
     b_max = ENV.l_log - C_ANS_MAX
+    paths = canonical_paths(ENV.chains, DP)
+    table = build_table(ENV.chains, DP, ENV.cfg.features, prefix_estimator, paths)
     checked = 0
     for key, chain in list(ENV.chains.items())[:12]:
         if chain.n_points < 6:
@@ -378,7 +391,12 @@ def test_non_anticipation(which: str) -> None:
                 else PricePolicy(DP, mu_min=0.0, b_max=b_max, run_seed=0)
             )
             pol = Recording(inner)
-            prov = CurveRhoProvider(ENV.curves, ENV.cfg.policy.horizons, b_max, 0.0) if which == "price" else None
+            prov: RhoProvider | None = None
+            if which == "price":
+                prov = CurveRhoProvider(ENV.curves, ENV.cfg.policy.horizons, b_max, 0.0)
+            elif which in {"estimator", "table"}:
+                fallback = EstimatorRhoProvider(prefix_estimator, ENV.cfg.policy.horizons, b_max, 0.0)
+                prov = fallback if which == "estimator" else TableRhoProvider(table, paths, fallback)
             rc = RunnerCfg(b_max, 256, C_ANS_MAX, C_PROBE_MAX, DP.b_min, 0)
             run_batch([key], pol, LoggedSource({key: c}), prov, rc, 10**7)  # type: ignore[arg-type]
             logs.append([r for r in pol.log if r[0] <= j])

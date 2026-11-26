@@ -48,9 +48,10 @@ def gate_g1(
         for a in sorted(x for x in g.alpha.unique() if x <= ALPHA_MAX):
             c = compare_methods(g, m3, b2, a, rng, n_boot, level)
             comps.append(
-                {"split": split, "batch": batch, "alpha": float(a), **c, "pass": c["diff"] >= 0.02 and c["lo"] > 0}
+                {"split": split, "batch": batch, "alpha": float(a), **c,
+                 "pass": c["diff"] + 1e-12 >= 0.02 and c["lo"] > 0}
             )
-    main = [c for c in comps if c["batch"] == "all"] or comps
+    main = [c for c in comps if c["split"] == "val" and c["batch"] == "all"]
     crits.append(
         _crit("b_M3_beats_B2_by_2pp_some_alpha<=0.5", any(c["pass"] for c in main), level=level, comparisons=comps)
     )
@@ -64,7 +65,8 @@ def gate_g2(
 ) -> dict[str, Any]:
     level = bonferroni_level(k)
     comps = []
-    for (split, batch), g in pq.groupby(["split", "batch"]):
+    primary = pq[(pq.split == "test_main") & (pq.batch == "all")]
+    for (split, batch), g in primary.groupby(["split", "batch"]):
         for a in sorted(x for x in g.alpha.unique() if x <= ALPHA_MAX):
             c = compare_methods(g, m2, b2, a, rng, n_boot, level)
             comps.append({"split": split, "batch": batch, "alpha": float(a), **c, "pass": c["lo"] > 0})

@@ -10,7 +10,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ttalloc.eval.metrics import auc_over_alpha, by_difficulty, cell_table, tokens_saved_vs
+from ttalloc.eval.metrics import (
+    auc_over_alpha,
+    by_difficulty,
+    cell_table,
+    miscut_rate,
+    natural_accuracy,
+    tokens_saved_vs,
+)
 from ttalloc.eval.stats import compare_methods
 
 
@@ -46,10 +53,9 @@ def comparison_table(pq: pd.DataFrame, ref: str, rng: np.random.Generator, n_boo
     for (run, split, batch), g in pq.groupby(["run", "split", "batch"]):
         for m in sorted(set(g.method) - {ref}):
             for a in sorted(g.alpha.unique()):
-                try:
-                    c = compare_methods(g, m, ref, a, rng, n_boot, level)
-                except ValueError:
+                if not {m, ref} <= set(g.loc[g.alpha == a, "method"]):
                     continue
+                c = compare_methods(g, m, ref, a, rng, n_boot, level)
                 rows.append(
                     {
                         "run": run,
@@ -178,8 +184,23 @@ def build_report(
     files += write_table(auc_table(cells, ref), out, "auc")
     if ref in set(pq.method):
         files += write_table(comparison_table(pq, ref, rng, n_boot, level), out, f"diff_vs_{ref}")
-    diff = by_difficulty(pq, nat_acc)
+    difficulties = []
+    miscuts = []
+    for run_dir in run_dirs:
+        group = pq[pq.run == run_dir.name]
+        ref_path = run_dir / "natural_reference.parquet"
+        natural = {}
+        if ref_path.is_file():
+            rows = pd.read_parquet(ref_path)
+            natural = {
+                (q, int(seed)): bool(y) for q, seed, y in zip(rows.qid, rows.seed, rows.nat_correct, strict=True)
+            }
+            miscuts.append(miscut_rate(group, natural))
+        difficulties.append(by_difficulty(group, nat_acc if nat_acc is not None else natural_accuracy(natural)))
+    diff = pd.concat(difficulties, ignore_index=True)
     files += write_table(diff, out, "by_difficulty")
+    if miscuts:
+        files += write_table(pd.concat(miscuts, ignore_index=True), out, "miscut")
     figs = plot_accuracy(cells, out) + plot_allocation(diff, out)
     if est_eval:
         r = plot_reliability(est_eval, out)

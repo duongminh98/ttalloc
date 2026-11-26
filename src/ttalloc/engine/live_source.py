@@ -127,10 +127,8 @@ class LocalConf:
             self.prefix.append(s)
 
     def min_upto(self, pos: int) -> float | None:
-        if pos <= 0:
-            return None
         if pos < self.w:
-            return self.prefix[pos] / pos
+            return None
         for t in range(max(self.w, self.last_t + 1), pos + 1):
             m = (self.prefix[t] - self.prefix[t - self.w]) / self.w
             if m < self.cur_min:

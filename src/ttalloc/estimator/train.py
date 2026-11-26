@@ -108,7 +108,7 @@ class Estimator:
     def raw_predict(self, X: pd.DataFrame, hv: int) -> np.ndarray:
         if self.kind == "lightgbm":
             Xh = X[self.features].assign(h=float(hv))
-            return np.asarray(self.model.predict(Xh, num_iteration=self.meta.get("n_trees")))
+            return np.asarray(self.model.predict(Xh, num_iteration=self.meta.get("n_trees"), num_threads=1))
         return np.asarray(self.model.predict(X, hv))
 
     def predict(self, X: pd.DataFrame, hs: list[int]) -> np.ndarray:

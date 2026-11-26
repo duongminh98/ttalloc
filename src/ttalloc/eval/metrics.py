@@ -73,7 +73,7 @@ def miscut_rate(pq: pd.DataFrame, nat_correct: dict[tuple[str, int], bool]) -> p
     nat = np.array([nat_correct.get((q, int(s)), False) for q, s in zip(pq.qid, pq.seed, strict=True)])
     df = pq.assign(miscut=(~pq.correct.astype(bool)) & nat, nat_ok=nat)
     return (
-        df.groupby(["split", "batch", "method", "alpha"])
+        df.groupby(cell_keys(df))
         .agg(miscut_rate=("miscut", "mean"), nat_ok_rate=("nat_ok", "mean"))
         .reset_index()
     )
@@ -88,19 +88,15 @@ def natural_accuracy(nat_correct: dict[tuple[str, int], bool]) -> dict[str, floa
 
 def difficulty_bins(pq: pd.DataFrame, nat_acc: dict[str, float] | None) -> pd.Series:
     """Nhóm độ khó: mức MATH nếu có, ngược lại theo tỉ lệ đúng của câu trả lời tự nhiên qua các seed."""
-    if pq.difficulty.notna().all():
-        return pq.difficulty.astype(int).map(lambda x: f"L{x}")
-    if nat_acc is None:
-        return pd.Series(["all"] * len(pq), index=pq.index)
-
     def lab(q: str) -> str:
-        v = nat_acc.get(q, np.nan)
+        v = nat_acc.get(q, np.nan) if nat_acc is not None else np.nan
         for lo, hi in NAT_BINS:
             if lo <= v < hi:
                 return f"nat[{lo:.2f},{min(hi, 1):.2f}]"
         return "nat_na"
 
-    return pq.qid.map(lab)
+    levels = pq.difficulty.map(lambda x: f"L{int(x)}" if pd.notna(x) else None)
+    return levels.fillna(pq.qid.map(lab))
 
 
 def by_difficulty(pq: pd.DataFrame, nat_acc: dict[str, float] | None) -> pd.DataFrame:

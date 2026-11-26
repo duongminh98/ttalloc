@@ -164,7 +164,7 @@ def _bounds_extra(ctx: Any) -> int:
 
 
 def _refuse_test(split: str, what: str) -> None:
-    if split.startswith("test"):
+    if split not in {"train", "val"}:
         typer.echo(f"LỖI: {what} trên {split} phải đi qua `ttalloc eval-test` với config đã khóa (mục 7.5)", err=True)
         raise typer.Exit(code=2)
 
@@ -543,6 +543,7 @@ def validate_logs_cmd(model: Model = None, split: Split = "val", exp: Exp = None
     """Kiểm tra dữ liệu ghi (P1.T11); ghi validate.json cạnh dữ liệu."""
     from ttalloc.logging.store import LogStore
     from ttalloc.logging.validate import validate_logs
+    from ttalloc.sim.load import log_snapshot
 
     cfg = _cfg(exp, sets, model)
     assert cfg.model
@@ -557,6 +558,12 @@ def validate_logs_cmd(model: Model = None, split: Split = "val", exp: Exp = None
         meta.get("c_ans_max"),
         meta.get("c_probe_max"),
     )
+    if store.manifest_path.is_file():
+        rep["provenance"] = {
+            "split": split,
+            "log_hash": store.log_hash(),
+            "snapshot": log_snapshot(cfg.model, split),
+        }
     _write_json(store.root / "validate.json", rep)
     _echo(json.dumps({k: v for k, v in rep.items() if k != "examples"}, indent=2, ensure_ascii=False))
 
@@ -617,31 +624,44 @@ def study_probe_noise_cmd(
 @estimator_app.command("train")
 def estimator_train(exp: Exp = None, sets: Sets = None) -> None:
     """Học bộ ước lượng trên `train_split` và hiệu chuẩn bằng dự đoán ngoài fold (P2.T4)."""
+    from tempfile import TemporaryDirectory
+
     from ttalloc.estimator.dataset import build_dataset
     from ttalloc.estimator.rho import estimate_omega
     from ttalloc.estimator.train import train_estimator
     from ttalloc.features.extract import feature_names
-    from ttalloc.sim.load import estimator_dir, expected_log_hash
+    from ttalloc.sim.load import estimator_dir, estimator_identity, expected_log_hash
     from ttalloc.sim.logged_source import load_logged
 
     cfg = _cfg(exp, sets)
+    if cfg.train_split != "train":
+        raise typer.BadParameter("estimator train cần train_split=train")
     assert cfg.model
     lh = expected_log_hash(cfg)
+    identity = estimator_identity(cfg, lh)
+    d = estimator_dir(cfg, lh)
+    if d.exists():
+        raise FileExistsError(f"đã có bộ ước lượng ở {d}")
     chains, _ = load_logged(cfg.model, cfg.train_split, lh)
     df = build_dataset(chains, cfg.dp, cfg.features, cfg.estimator.h_train)
     _echo(f"{len(chains)} chuỗi, {df.qid.nunique()} câu, {len(df)} mẫu")
     est, oof = train_estimator(df, feature_names(cfg.features.drop_groups), cfg.estimator)
     est.meta |= {
         "omega": estimate_omega(chains.values(), cfg.dp),
-        "log_hash": lh,
+        **identity,
         "train_split": cfg.train_split,
         "dp": cfg.dp.model_dump(),
         "features_cfg": cfg.features.model_dump(),
         "n_chains": len(chains),
     }
-    d = estimator_dir(cfg, lh)
-    est.save(d)
-    oof.to_parquet(d / "oof.parquet", index=False)
+    if estimator_identity(cfg, lh) != identity:
+        raise ValueError("train checkpoint changed during training")
+    d.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=d.parent) as scratch:
+        staging = Path(scratch) / "estimator"
+        est.save(staging)
+        oof.to_parquet(staging / "oof.parquet", index=False)
+        staging.rename(d)
     _echo(f"đã lưu {d}; omega={est.meta['omega']:.4f}")
     _echo(json.dumps(est.meta["oof"], indent=2))
 
@@ -679,6 +699,8 @@ def estimator_learning_curve(
     from ttalloc.sim.logged_source import load_logged
 
     cfg = _cfg(exp, sets)
+    if cfg.train_split != "train":
+        raise typer.BadParameter("estimator learning-curve cần train_split=train")
     assert cfg.model
     lh = expected_log_hash(cfg)
     train, _ = load_logged(cfg.model, cfg.train_split, lh)
@@ -716,20 +738,25 @@ def estimator_learning_curve(
 @estimator_app.command("eval")
 def estimator_eval(split: Split = "val", exp: Exp = None, sets: Sets = None) -> None:
     """E1 trên một tập: AUROC, ECE, Brier, biểu đồ độ tin cậy, Spearman của lợi ích, mức quan trọng (P2.T6)."""
+    _refuse_test(split, "estimator eval")
+    _estimator_eval(split, _cfg(exp, sets))
 
+
+def _estimator_eval(split: str, cfg: Any) -> Path:
     from ttalloc.estimator.evaluate import reliability
-    from ttalloc.estimator.train import Estimator
-    from ttalloc.sim.load import estimator_dir, expected_log_hash
+    from ttalloc.sim.load import estimator_artifact, expected_log_hash, load_estimator, log_snapshot
     from ttalloc.sim.logged_source import load_logged
 
-    cfg = _cfg(exp, sets)
-    if not cfg.locked:  # E1 trên test_main chỉ chạy sau khi khóa (mục 7.3)
-        _refuse_test(split, "estimator eval")
     assert cfg.model
     lh = expected_log_hash(cfg)
-    est = Estimator.load(estimator_dir(cfg, lh))
+    path, est = load_estimator(cfg, lh)
     chains, _ = load_logged(cfg.model, split, lh)
     pred, rep = _eval_estimator(est, chains, cfg)
+    rep["provenance"] = {
+        "split": split, "log_hash": lh, "snapshot": log_snapshot(cfg.model, split),
+        "train_snapshot": est.meta["train_snapshot"],
+        "estimator": estimator_artifact(path, est.kind),
+    }
     rep["reliability"] = {
         str(h): reliability(g.y.to_numpy(float), g.p.to_numpy(float)).to_dict("records") for h, g in pred.groupby("h")
     }
@@ -745,6 +772,7 @@ def estimator_eval(split: Split = "val", exp: Exp = None, sets: Sets = None) -> 
             indent=2,
         )
     )
+    return d
 
 
 @table_app.command("build")
@@ -752,6 +780,7 @@ def table_build(split: Split = "val", exp: Exp = None, sets: Sets = None) -> Non
     """Dựng bảng tính sẵn của một tập theo mã băm (P2.T10); dựng lại nếu config hoặc bộ ước lượng đổi."""
     from ttalloc.sim.load import load_env
 
+    _refuse_test(split, "table build")
     cfg = _cfg(exp, sets)
     env = load_env(cfg, split, build_missing_table=True)
     _echo(f"bảng {split}: {0 if env.table is None else len(env.table)} dòng")
@@ -767,7 +796,7 @@ def sim_run(exp: Exp = None, sets: Sets = None) -> None:
 
 def _sim(cfg: Any, prefix: str) -> Path:
     from ttalloc.config import config_hash
-    from ttalloc.sim.load import expected_log_hash, load_env
+    from ttalloc.sim.load import estimator_artifact, estimator_dir, expected_log_hash, load_env, log_snapshot
     from ttalloc.sim.run import run_experiment
 
     if not cfg.splits or not cfg.alphas or not cfg.methods:
@@ -775,11 +804,15 @@ def _sim(cfg: Any, prefix: str) -> Path:
     envs = {s: load_env(cfg, s) for s in cfg.splits}
     d = _run_dir(f"{prefix}-{cfg.name}", cfg)
     any_env = next(iter(envs.values()))
+    lh = expected_log_hash(cfg)
+    est_path = None if any_env.estimator is None else estimator_dir(cfg, lh)
     hashes = {
         "config": config_hash(cfg),
-        "log_hash": expected_log_hash(cfg),
-        "estimator": None if any_env.estimator is None else any_env.estimator.meta.get("log_hash"),
-        "estimator_dir": None if any_env.estimator is None else str(any_env.estimator.meta.get("train_split")),
+        "log_hash": lh,
+        "estimator": None if est_path is None else estimator_artifact(est_path, cfg.estimator.kind),
+        "estimator_dir": str(est_path) if est_path is not None else None,
+        "snapshots": {split: log_snapshot(cfg.model, split) for split in cfg.splits},
+        "train_snapshot": None if any_env.estimator is None else any_env.estimator.meta.get("train_snapshot"),
     }
     run_experiment(envs, cfg, d, hashes, log=_echo)
     return d
@@ -821,7 +854,10 @@ def lock_cmd(exp: Exp = None, sets: Sets = None) -> None:
 
 
 @app.command("eval-test")
-def eval_test(exp: Annotated[Path, typer.Option("--exp")], approved_by: Approved = None) -> None:
+def eval_test(
+    exp: Annotated[Path, typer.Option("--exp")], approved_by: Approved = None,
+    estimator_only: Annotated[bool, typer.Option(help="Chỉ đánh giá bộ ước lượng E1.")] = False,
+) -> None:
     """Chạy trên test_* với config đã khóa và có người duyệt (P3.T5, mục 7.5): mô phỏng hoặc chạy thật."""
     from ttalloc.config import load_config
     from ttalloc.locking import NotLocked, check_locked, record_eval
@@ -834,6 +870,11 @@ def eval_test(exp: Annotated[Path, typer.Option("--exp")], approved_by: Approved
         typer.echo(f"LỖI: {exc}", err=True)
         raise typer.Exit(code=2) from exc
     assert approved_by
+    if estimator_only:
+        for split in cfg.splits:
+            d = _estimator_eval(split, cfg)
+            record_eval(cfg, h, approved_by, d)
+        return
     d = _sim(cfg, "eval-test") if cfg.kind == "sim" else _online(cfg, "eval-test")
     record_eval(cfg, h, approved_by, d)
 
@@ -893,16 +934,16 @@ def _online(cfg: Any, prefix: str) -> Path:
 
 
 @study_app.command("curves")
-def study_curves(split: Split = "val", exp: Exp = None, sets: Sets = None) -> None:
+def study_curves(split: Split = "val", exp: Exp = None, sets: Sets = None, model: Model = None) -> None:
     """Đường cong đúng sai thực nghiệm theo nhóm độ khó (P2.T20)."""
     from ttalloc.context import load_split_questions
-    from ttalloc.eval.curves import curve_stats, difficulty_groups, question_curves
+    from ttalloc.eval.curves import curve_stats, difficulty_groups, plot_curves, question_curves
     from ttalloc.eval.metrics import natural_accuracy
     from ttalloc.features.curve import EmpiricalCurves
     from ttalloc.sim.load import expected_log_hash
     from ttalloc.sim.logged_source import load_logged
 
-    cfg = _cfg(exp, sets)
+    cfg = _cfg(exp, sets, model)
     _refuse_test(split, "study curves")
     assert cfg.model
     chains, _ = load_logged(cfg.model, split, expected_log_hash(cfg))
@@ -910,12 +951,13 @@ def study_curves(split: Split = "val", exp: Exp = None, sets: Sets = None) -> No
     bs = sorted({0, *cfg.estimator.h_train, cfg.log.l_log})
     qids = sorted(curves.by_q)
     df = question_curves(curves, qids, bs)
-    nat = natural_accuracy({(k.qid, k.seed): bool(c.nat_correct) for k, c in chains.items()})
+    nat = natural_accuracy({(k.qid, k.seed): c.nat_correct for k, c in chains.items() if c.nat_correct is not None})
     qs = {q.qid: q for q in load_split_questions(split)}
     stats = curve_stats(df, bs, cfg.log.l_log, cfg.study.curves_delta, difficulty_groups(df, qs, nat))
     d = _run_dir(f"study-curves-{split}", cfg)
     df.to_csv(d / "curves.csv", index=False)
     _write_json(d / "curves.json", stats)
+    plot_curves(stats, d / "curves.png")
     _echo(json.dumps({"overall": stats["overall"], "by_group": stats["by_group"]}, indent=2, ensure_ascii=False))
 
 
@@ -953,15 +995,43 @@ def gate_g1_cmd(
 ) -> None:
     import pandas as pd
 
+    from ttalloc.config import config_hash
+    from ttalloc.data.splits import read_split
     from ttalloc.eval.gates import gate_g1
+    from ttalloc.sim.load import estimator_artifact, estimator_dir, expected_log_hash, log_snapshot
 
+    cfg = _cfg(Path("configs/experiments/g1.yaml"), None)
+    eval_data = json.loads(est_eval.read_text(encoding="utf-8"))
+    validated = json.loads(validate.read_text(encoding="utf-8"))
+    hashes = json.loads((runs / "summary.json").read_text(encoding="utf-8"))["hashes"]
+    provenance = {"split": "val", "log_hash": hashes["log_hash"], "snapshot": hashes["snapshots"]["val"]}
+    qids = set(read_split("val"))
+    assert cfg.model
+    artifact = estimator_artifact(estimator_dir(cfg, expected_log_hash(cfg)), cfg.estimator.kind)
+    if (hashes["config"] != config_hash(cfg) or hashes["estimator"] != artifact
+        or provenance["snapshot"] != log_snapshot(cfg.model, "val")
+        or hashes["train_snapshot"] != log_snapshot(cfg.model, "train")
+        or provenance["log_hash"] != expected_log_hash(cfg)
+        or validated.get("provenance") != provenance
+        or validated.get("n_chains") != len(qids) * len(cfg.sim.required_seeds)
+        or eval_data.get("provenance") != {**provenance, "train_snapshot": hashes["train_snapshot"],
+                                            "estimator": artifact}):
+        raise typer.BadParameter("G1 cần báo cáo E1 và validate của đúng checkpoint val đầy đủ")
+    per_question = pd.read_parquet(runs / "per_question.parquet")
+    main = per_question[(per_question.split == "val") & (per_question.batch == "all")]
+    cells = main.groupby(["method", "alpha"], observed=True)
+    expected = {(method.id, alpha) for method in cfg.methods for alpha in cfg.alphas}
+    if (set(cells.groups) != expected
+        or any(len(g) != cfg.sim.draws * len(qids) or set(g.qid) != qids
+               or set(g.draw) != set(range(cfg.sim.draws)) or g.duplicated(["draw", "qid"]).any()
+               or not g.seed.isin(cfg.sim.required_seeds).all() for _, g in cells)):
+        raise typer.BadParameter("G1 cần đủ lượt rút, câu hỏi và mức ngân sách cho lô val/all")
     res = gate_g1(
-        json.loads(est_eval.read_text(encoding="utf-8")),
-        pd.read_parquet(runs / "per_question.parquet"),
-        json.loads(validate.read_text(encoding="utf-8")),
+        eval_data, per_question, validated,
         np.random.default_rng(0),
         n_boot,
     )
+    res["inputs"] = {"est_eval": str(est_eval), "validate": str(validate), "runs": str(runs), **provenance}
     _gate_out(res, runs)
 
 

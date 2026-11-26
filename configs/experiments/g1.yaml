@@ -19,4 +19,10 @@ methods:
   - {id: B2, policy: deer, params: {lambda: 0.95, cap: calibrated}}
   - {id: M2, policy: price_adaptive, params: {mu_min: 1.0e-5}}
   - {id: M3, policy: price_adaptive, rho_provider: curve, params: {mu_min: 1.0e-5}}
-sim: {draws: 200, seed: 20261104, workers: 4, calib_draws: 50}
+sim:
+  draws: 200
+  seed: 20261104
+  workers: 4
+  calib_draws: 50
+  skip_infeasible_exploratory_batches: true
+  required_seeds: [0, 1, 2, 3, 4, 5, 6, 7]

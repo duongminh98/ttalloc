@@ -76,6 +76,12 @@ class SimEnv:
         missing = [q for q in self.questions if q not in self.seeds_by_q]
         if missing:
             raise ValueError(f"{self.split}: {len(missing)} câu chưa có dữ liệu ghi, ví dụ {missing[:3]}")
+        required = set(self.cfg.sim.required_seeds)
+        if required:
+            for q in self.questions:
+                seeds = set(self.seeds_by_q[q])
+                if seeds != required:
+                    raise ValueError(f"{self.split}/{q}: seed {sorted(seeds)} khác yêu cầu {sorted(required)}")
         if self.cfg.model:
             try:
                 mc = load_model_cfg(self.cfg.model)
@@ -191,7 +197,8 @@ class SimEnv:
         if self.estimator is None:
             raise ValueError(f"{m.id}: cần bộ ước lượng (ttalloc estimator train) nhưng chưa nạp")
         est = EstimatorRhoProvider(self.estimator, horizons, b_max, self.omega)
-        if self.table is not None and self.paths is not None and m.rho_provider in (None, "table"):
+        if (self.table is not None and not self.table.empty and self.paths is not None
+            and m.rho_provider in (None, "table")):
             return TableRhoProvider(self.table, self.paths, est)
         return est
 

@@ -2,7 +2,7 @@
 #   1. điền `tuned_from` bằng thư mục chạy của `ttalloc tune --exp configs/experiments/tune_val.yaml`
 #   2. uv run ttalloc lock --exp configs/experiments/e2_main.yaml          -> configs/locked/e2_main_qwen3_1_7b.yaml [dừng]
 #   3. uv run ttalloc eval-test --exp configs/locked/e2_main_qwen3_1_7b.yaml --approved-by <tên>
-#   4. E1: uv run ttalloc estimator eval --split test_main --exp configs/locked/e2_main_qwen3_1_7b.yaml
+#   4. E1: uv run ttalloc eval-test --estimator-only --exp configs/locked/e2_main_qwen3_1_7b.yaml --approved-by <tên>
 extends: qwen3.yaml
 name: e2_main_qwen3_1_7b
 run_seed: 0

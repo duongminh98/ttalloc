@@ -105,6 +105,8 @@ def validate_logs(
             err("marker_too_close", key, min_gap=int(gaps[mk].min()))
         if ge[-1] > r.chain_len:
             err("point_after_chain_end", key)
+        if r.chain_len - ge[-1] > cfg.log.l_max:
+            err("gap_to_chain_end", key, gap=int(r.chain_len - ge[-1]))
         rest = g.iloc[1:]
         if len(rest):
             if (rest.probe_output_tokens.to_numpy() != rest.probe_output_ids.map(len).to_numpy()).any():

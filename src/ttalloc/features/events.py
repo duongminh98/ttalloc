@@ -139,7 +139,9 @@ def _int0(x: Any) -> int:
     return 0 if x is None or x != x else int(x)
 
 
-def chains_from_tables(traces: pa.Table, points: pa.Table) -> dict[TraceKey, LoggedChain]:
+def chains_from_tables(
+    traces: pa.Table, points: pa.Table, local_window: int = 0,
+) -> dict[TraceKey, LoggedChain]:
     tr = traces.drop_columns(["chain_ids", "chain_logprobs"]).to_pandas()
     pt = points.drop_columns(["probe_output_ids", "answer_text"]).to_pandas()
     pt = pt.sort_values(["qid", "seed", "point_idx"], kind="stable")
@@ -186,7 +188,7 @@ def chains_from_tables(traces: pa.Table, points: pa.Table) -> dict[TraceKey, Log
             has_think_end=g.probe_has_think_end.fillna(False).to_numpy(bool),
             ans_tokens=_i(g.ans_tokens),
             n_markers=_i(g.n_markers),
-            local_conf_min=g.local_conf_min.to_numpy(float),
+            local_conf_min=g.local_conf_min.where(g.pos >= local_window).to_numpy(float),
         )
     return out
 
