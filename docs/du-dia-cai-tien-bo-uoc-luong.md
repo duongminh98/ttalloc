@@ -42,3 +42,20 @@ Phát lại dùng cùng quy tắc dừng, làm tròn xuống điểm đã ghi v�
 Với cùng khoảng 101 suất cấp thêm tối đa 512 token mỗi lượt, bộ đa mức mới xếp theo lợi ích dự đoán đạt 256,99 câu đúng, so với 254,47 của bộ đa mức đã bàn giao. Chênh lệch là +0,63 điểm phần trăm, khoảng 95% +0,03 tới +1,21. Bộ chuyên cho hàng chờ đã có đạt 259,71. So với bộ chuyên dụng, chênh lệch của bộ đa mức mới là −0,68 điểm, khoảng 95% −1,54 tới +0,14. Ba phương án dùng trung bình khoảng 343.700–343.830 token.
 
 Ứng viên đa mức có trọng số và mã suy luận riêng trong thư mục runs/p2-multihorizon-prefix-study-20261127. Bản đóng gói đã được giải nén và đối chiếu đầu ra ở 32 trạng thái cho tám mức token. Bản đã bàn giao trước đó tiếp tục là đối chứng. Đây là nghiên cứu ở P2.
+
+## Kiểm tra chuyển sang quyết định cấp suất trong hàng chờ
+
+Từ 1.000 câu huấn luyện, có 39.829 điểm trên dãy chuẩn phát lại được ở mỗi hạn mức. Với từng hạn mức, hai bộ phân loại dùng cùng đặc trưng tiền tố, điểm xuất phát, thuật toán và tham số. Cả hai xếp hạng theo xác suất chuyển từ sai thành đúng. Một bộ học nhãn từ dãy chuẩn, bộ còn lại học kết quả của chính lượt cấp thêm. Đối chứng chuyên cho hàng chờ học từ 2.347 trạng thái đã chạm hạn mức. Ở mức 256, bộ chuyên dụng được huấn luyện với nhãn 256; ở mức 512, dùng trọng số đã bàn giao.
+
+Với 200 lần rút ghép cặp trên 400 câu xác thực, mỗi cách nhận cùng số suất trong mỗi lần rút, trung bình 100,715 suất. Tổng sau đây gồm cả các câu đã đúng trước lúc phân bổ.
+
+| Hạn mức một lượt cấp | Học nhãn dãy chuẩn | Học nhãn phát lại | Bộ chuyên cho hàng chờ | Trung bình hai điểm phát lại và chuyên dụng |
+|---|---:|---:|---:|---:|
+| 256 token | 246,12 | 253,16 | 252,51 | 253,09 |
+| 512 token | 258,94 | 261,22 | 259,71 | 260,77 |
+
+Giữa hai bộ dùng chung tập điểm xuất phát, đổi nhãn giúp tăng 7,04 câu đúng ở mức 256, khoảng 95% +3,73 đến +10,56 câu trên 400. Ở mức 512, mức tăng là 2,28 câu, khoảng 95% +0,83 đến +3,78. Với bộ chuyên cho hàng chờ làm đối chứng, mức tăng của bộ học nhãn phát lại lần lượt là 0,65 và 1,51 câu. Khoảng 95% tương ứng là −0,64 đến +2,01 và −1,13 đến +4,02. Trong so sánh ở mức 512, số câu sai thành đúng tăng từ 27,66 lên 29,60 và số câu đúng thành sai tăng từ 1,95 lên 2,38 mỗi lượt 400 câu. Khác biệt về hạn mức giữa hai dòng bảng cũng dẫn tới khác biệt về số token thực dùng.
+
+Trong phân tích độ nhạy, khi cấp suất cho 25%, 50% và 75% hàng chờ ở mức 512, phối hợp hai điểm với trọng số bằng nhau làm thay đổi số câu đúng so với bộ chuyên dụng lần lượt −0,09, +1,06 và +1,82 trên 400. Ở mức 256, các chênh lệch tương ứng là +0,53, +0,58 và +0,21. Các so sánh phụ này chưa hiệu chỉnh cho nhiều phép thử. Chưa có cơ sở chọn một tỷ lệ cấp suất tối ưu từ các kết quả đó.
+
+Khi bỏ giới hạn số suất và cấp theo thứ tự ưu tiên cho tới khi hết quỹ hoặc hết hàng chờ, hai bộ cùng dùng hạn mức 512 và trần 387.855 token. Bộ học nhãn phát lại đạt 271,65 câu đúng, bộ chuyên dụng đạt 271,30. Số token thực dùng lần lượt là 387.252 và 387.251. Chênh lệch +0,35 câu trên 400 có khoảng 95% từ −0,01 tới +0,76. Việc khớp nhãn với hành động cải thiện rõ khi so trên cùng dữ liệu huấn luyện, còn lợi thế đầu cuối so với bộ chuyên dụng nhỏ và cần xác nhận độc lập.
