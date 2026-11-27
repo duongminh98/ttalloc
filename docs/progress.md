@@ -1,5 +1,17 @@
 # Tiến độ
 
+**27/11/2026 — Hoàn tất thử nghiệm tăng tập huấn luyện lên 1.000 câu. G1 vẫn không đạt.** Checkpoint mới có đủ 4.000 chuỗi huấn luyện, 100% đạt kiểm tra. Đã đối chiếu 474 phần Parquet gốc và xác nhận giữ nguyên nội dung. Lượt đánh giá dùng đúng 3.200 chuỗi xác thực và bốn mức ngân sách của lượt 500 câu. Máy đã thu hồi lúc 09:33:46 giờ Việt Nam. Chênh lệch số dư ghi nhận 2,0254 USD, và Vast trả về 0 máy.
+
+| Chỉ số trên cùng tập xác thực | 500 câu | 1.000 câu | Tiêu chí G1 |
+|---|---:|---:|---|
+| AUROC khi dừng ngay | 0,8700 | 0,8753 | Đạt ngưỡng 0,75 |
+| Log-loss trung bình | 0,4713 | 0,4604 | Giảm 2,30% |
+| ECE lớn nhất | 0,0497 | 0,0528 | Vượt ngưỡng 0,05 |
+| Spearman của lợi ích khi suy luận thêm | 0,1877 | 0,2086 | Dưới ngưỡng 0,30 |
+| Chênh lệch tốt nhất giữa M3 và DEER | +0,83 điểm phần trăm | +0,83 điểm phần trăm | Dưới +2 điểm, CI 98,75% [−1,10; +3,03] |
+
+Độ chính xác của M2 thay đổi trong khoảng −0,23 đến +0,20 điểm phần trăm so với bản 500 câu và vẫn thấp hơn DEER ở cả bốn mức ngân sách. Cả 11.400 lượt mô phỏng trong phạm vi quỹ, với cùng ô phụ `easy100` ở 20% được bỏ theo ADR-024. Learning curve vượt ngưỡng log-loss của ADR-015 và đề xuất 1.500 câu. P2 chờ quyết định sau G1. Đã đối chiếu checksum của 65 tệp trên kho riêng. [So sánh hai lượt G1](https://huggingface.co/datasets/duongminh98/ttalloc-data/blob/43bc6be3fd636a03ce78dcad69f662f912f9a52f/runs/20261127-033110_sim-g1_qwen3_1_7b_c3124b2e2e2c/compare_500_to_1000.json) · [Bảng và biểu đồ](https://huggingface.co/datasets/duongminh98/ttalloc-data/tree/43bc6be3fd636a03ce78dcad69f662f912f9a52f/runs/20261127-033110_sim-g1_qwen3_1_7b_c3124b2e2e2c/report).
+
 **27/11/2026 — Chạy thử tăng tập huấn luyện từ 500 lên 1.000 câu.** Người dùng đã duyệt tối đa 15 giờ và 3,65 USD chi phí mới. Đã xác minh checksum 1.218 tệp checkpoint và dùng lại 2.000 chuỗi đã có. Job `p2_extend_train` chỉ ghi `train`, giữ 4 seed mỗi câu và chạy theo cùng thứ tự đã khóa. Máy `62727604` dùng offer `25495503` ở Séc, RTX 3090 đã xác minh, 0,21089 USD/giờ. Hạn thu hồi 13:40:47 giờ Việt Nam, với dự toán 3,39 USD gồm mạng, hoặc 3,64 USD khi cộng biên dừng 0,25 USD. Cloud xác nhận job đang ghi dữ liệu và thấy 2.551/4.000 chuỗi đã đồng bộ lúc 03:10. Watcher poll mỗi 300 giây khi ổn định. Có quy trình CPU chờ thu hồi máy và xác minh đủ 4.000 chuỗi trước khi huấn luyện lại và so sánh G1 trên cùng tập `val`.
 
 **26/11/2026 — Đã chạy xong P2 đến cổng G1. G1 không đạt, chờ quyết định về hướng tiếp theo.** Bộ ước lượng đã được huấn luyện trên 2.000 chuỗi của 500 câu. Tập xác thực có 3.200 chuỗi của 400 câu, với 24.821 điểm quyết định trong bảng tính trước. Các review [P2a](review/P2a.md), [P2b](review/P2b.md) và [P2c](review/P2c.md) đã đạt. Kiểm thử CPU đạt 298 bài, kiểm thử thống kê `slow`, Ruff và mypy cũng đạt.
