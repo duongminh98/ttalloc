@@ -1,5 +1,9 @@
 # Tiến độ
 
+**03/12/2026 — Khởi động P3 sau quyết định giữ nguyên phạm vi.** Giữ E1–E4 theo kế hoạch và ghi nhận G1 chưa đạt. Đã xác minh 5 danh sách ID đã khóa, đủ 4.000 chuỗi huấn luyện hợp lệ và manifest huấn luyện trên kho riêng trùng với Cloud. Đã chạy 300 kiểm thử CPU, Ruff và mypy. Phép đo thử trên tập xác thực dùng 3 lượt rút cho 6 mức ngân sách và mỗi phương pháp một cấu hình, tổng 12,18 giây. Vast trả về 0 máy thuê.
+
+Dự toán theo thông lượng logger 306 token/giây của P2, 5.111–6.379 token sinh mỗi chuỗi từ tập xác thực và huấn luyện, cộng 10% dự phòng và nửa giờ khởi tạo. P3 ghi 4.480 chuỗi kiểm tra. Phương án tiếp tục theo learning curve ghi thêm 2.000 chuỗi huấn luyện để đạt 1.500 câu, vì log-loss giảm 2,30% khi tăng từ 500 lên 1.000 câu. Tổng cho phương án này là khoảng 34–42 giờ GPU và 2–4 giờ CPU. Offer tham chiếu 63519995 là RTX 3090 đã xác minh tại Pháp, khoảng 0,203 USD/giờ gồm ổ đĩa. Ước tính mạng theo 25 GB tải xuống và 5 GB tải lên là 0,16 USD. Đề xuất trần 45 giờ và 10 USD mới, gồm biên dừng 0,25 USD. Phương án dùng lại 1.000 câu và ghi riêng tập kiểm tra cần khoảng 23–29 giờ GPU. Đang chờ duyệt lượt thuê và trần chi tiêu theo PLAN mục 0.4 và bước ghi dữ liệu P3. Tập kiểm tra chưa được sinh hoặc đánh giá.
+
 **27/11/2026 — Hoàn tất thử nghiệm tăng tập huấn luyện lên 1.000 câu. G1 vẫn không đạt.** Checkpoint mới có đủ 4.000 chuỗi huấn luyện, 100% đạt kiểm tra. Đã đối chiếu 474 phần Parquet gốc và xác nhận giữ nguyên nội dung. Lượt đánh giá dùng đúng 3.200 chuỗi xác thực và bốn mức ngân sách của lượt 500 câu. Máy đã thu hồi lúc 09:33:46 giờ Việt Nam. Chênh lệch số dư ghi nhận 2,0254 USD, và Vast trả về 0 máy.
 
 | Chỉ số trên cùng tập xác thực | 500 câu | 1.000 câu | Tiêu chí G1 |
