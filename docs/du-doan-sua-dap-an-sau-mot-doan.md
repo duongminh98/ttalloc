@@ -47,3 +47,16 @@ Cả hai cách mới vẫn thấp hơn DEER ở quỹ 20%. Việc chỉ xếp th
 Các thí nghiệm chạy 3.200 lượt xác thực để so phương án, thêm 64 lượt ghi trạng thái và đối chiếu đúng từng câu với DEER. Không lượt nào vượt quỹ. Có hai lần hết hạn so sánh biểu thức khi thu đặc trưng mô phỏng ở tập huấn luyện. Nhãn đúng/sai dùng để học và chấm là nhãn đã ghi cùng chuỗi.
 
 Mã và đầu ra nằm trong `runs/p3-val-next-segment-20261205/`. Chạy `study.py` để huấn luyện và đánh giá, rồi `rescue_replay.py` để thử các điểm ưu tiên bổ sung. Hai lệnh dùng `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`. Tệp `means.csv`, `comparisons.csv` và `ranking.csv` ghi kết quả và phép so ghép. Các bộ ước lượng nằm trong `models/`.
+
+## Đối chứng xếp hạng ngẫu nhiên
+
+Giữ quy tắc dừng của DEER và cách bộ bảo vệ cấp đoạn giống phương án có bộ ước lượng. Khi thiếu quỹ, thay điểm ưu tiên bằng thứ tự ngẫu nhiên. Mỗi trong 200 lượt rút được phát lại với 5 lần xếp hạng ngẫu nhiên. Hai mức quỹ tạo thành 2.000 lần phát lại trên tập xác thực. Cả hai mức đều có 400 câu trong mỗi lần rút với cùng seed và trần token. Kết quả ngẫu nhiên được lấy trung bình theo từng câu và lượt rút trước khi tính chênh lệch ghép cặp.
+
+| Quỹ | Xếp hạng ngẫu nhiên | Bộ ước lượng có điều kiện | DEER | Hơn ngẫu nhiên, điểm phần trăm |
+|---|---:|---:|---:|---:|
+| 20% | 64,96% | 66,45% | 67,59% | +1,49 |
+| 30% | 77,27% | 78,26% | 77,44% | +0,99 |
+
+Lượng token thực dùng chênh dưới 0,01% giữa các phương án trong bảng ở từng mức. Khoảng ghép cặp theo câu được hiệu chỉnh cho tám phép so sánh trong lần này. Bộ có điều kiện hơn ngẫu nhiên từ +0,07 đến +2,99 điểm phần trăm ở quỹ 20% và từ +0,37 đến +1,66 điểm ở quỹ 30%. Kết quả này xác nhận điểm của bộ ước lượng có tín hiệu trong cùng quy tắc cấp đoạn trên tập xác thực. Khi quỹ 20%, tín hiệu đó chưa đủ mạnh để vượt cách chia quỹ của DEER.
+
+Mã và đầu ra ở `runs/p3-val-random-priority-20261205/`. Lệnh phát lại là `.venv/bin/python runs/p3-val-random-priority-20261205/replay_random.py` với `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`.
