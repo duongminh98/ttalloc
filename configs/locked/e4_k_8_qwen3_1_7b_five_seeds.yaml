@@ -1,0 +1,157 @@
+name: e4_k_8_qwen3_1_7b_five_seeds
+model: qwen3_1_7b
+splits:
+- test_main
+alphas:
+- 0.2
+- 0.3
+- 0.4
+- 0.5
+- 0.7
+- 1.0
+methods:
+- id: M2
+  policy: price_adaptive
+  rho_provider: null
+  params:
+    mu_min: 6.250224444460544e-07
+    b_max_mult: 4.0
+tuned_from: /workspace/ttalloc/runs/20261204-115355_tune-tune_qwen3_1_7b_e587fa663af3
+locked: configs/locked/e4_k_8_qwen3_1_7b_five_seeds.yaml
+run_seed: 0
+kind: sim
+batches: []
+estimator_path: null
+train_split: train
+ref_split: val
+engine:
+  dtype: bfloat16
+  gpu_memory_utilization: 0.9
+  enable_prefix_caching: true
+  seed: 0
+dp:
+  markers:
+  - Wait
+  - Alternatively
+  - Hmm
+  - But
+  - Let me check
+  m: 256
+  l_max: 1024
+  b_min: 512
+log:
+  m: 128
+  l_max: 256
+  l_log: 32768
+  window: 256
+  kv_fraction: 0.9
+  flush_every: 64
+probe:
+  r_probe: 20
+  prompt: deer
+answer:
+  mode: short
+  r_ans: null
+  on_stop: forced
+features:
+  k: 8
+  local_conf: true
+  local_window: 1024
+  drop_groups: []
+estimator:
+  h_train:
+  - 256
+  - 512
+  - 1024
+  - 2048
+  - 4096
+  - 8192
+  - 16384
+  kind: lightgbm
+  calibrate: true
+  n_folds: 5
+  es_frac: 0.2
+  max_rounds: 2000
+  early_stopping: 100
+  seed: 0
+  lgb_params:
+    objective: binary
+    learning_rate: 0.05
+    num_leaves: 31
+    min_data_in_leaf: 50
+    feature_fraction: 0.9
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    lambda_l2: 1.0
+    verbosity: -1
+  logreg_c: 1.0
+policy:
+  horizons:
+  - 512
+  - 1024
+  - 2048
+  - 4096
+  - 8192
+  mu_min: null
+  b_max_mult: 3.0
+deer:
+  lambda: 0.95
+guard:
+  min_segment: 256
+sim:
+  draws: 200
+  seed: 20261104
+  max_active: null
+  workers: 4
+  n_boot: 2000
+  calib_draws: 50
+  skip_infeasible_exploratory_batches: false
+  required_seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+tune:
+  n_configs: 50
+  draws: 20
+  seed: 0
+  lambda_range:
+  - 0.8
+  - 0.995
+  mu_min_range:
+  - 1.0e-07
+  - 0.0003
+  b_max_mult_choices:
+  - 2.0
+  - 3.0
+  - 4.0
+batch:
+  composition: all
+  n: null
+  sources: {}
+  seed: 0
+online:
+  max_active: null
+  seeds:
+  - 0
+  - 1
+  - 2
+  max_num_seqs: null
+  calib_draws: 200
+baseline:
+  deer_repo: https://github.com/iie-ycx/DEER.git
+  deer_commit: c9dd19fbffa27f841cfe47502d015b63811b4d1b
+  paper_max_tokens: 16384
+  deer_think_ratio: 0.8
+  deer_policy: avg2
+  throughput_batch_sizes:
+  - 8
+  - 32
+  - 128
+  - 256
+  throughput_max_tokens: 4096
+  chunk: 512
+study:
+  curves_delta: 0.2
+  probe_alt: probe_alt
