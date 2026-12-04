@@ -1,5 +1,7 @@
 # Tiến độ
 
+**05/12/2026 — Chẩn đoán quyết định dừng và học lại bộ ước lượng theo trạng thái quỹ thấp.** Trong 4.902 cặp mất điểm tại quỹ 20%, 95,6% bị loại ngay tại ngưỡng ưu tiên của vòng. Hai cách tự chọn đoạn chưa cải thiện ổn định. Bản học lại cho đoạn 1.024 tăng 0,26–0,84 điểm phần trăm so với bản cùng độ dài trên tập xác thực, chưa xác nhận lợi thế trước DEER. [Báo cáo phép thử](chan-doan-phan-bo-quy-thap.md)
+
 **04/12/2026 — Mở rộng phép thử phân bổ lên đủ sáu mức quỹ trên tập xác thực.** Bảng so sánh gồm chín phương án, 10.800 lượt mô phỏng ghép cặp và mốc Full đạt 87,67% với 1.936.776 token trên 400 câu. DEER cao hơn ở các quỹ 30–50% tại lượng token gần bằng nhau. Bản theo hành động với đoạn 512 token cao hơn DEER ở 70–100% và dùng nhiều token hơn. [Báo cáo phép thử](ket-qua-cai-tien-phan-bo-p3.md#mở-rộng-lên-đủ-sáu-mức-quỹ)
 
 **04/12/2026 — Thử cải thiện phân bổ token trên tập xác thực.** Hoàn tất 3.600 lượt mô phỏng ghép cặp trên 400 câu ở quỹ 20% và 30%. Điểm dự đoán theo hành động với đoạn 512 token cải thiện 2,20 điểm phần trăm so với cấu hình P3 tại quỹ 20% và giảm 0,98 điểm tại quỹ 30%. Đã tách phép đổi điểm ưu tiên khỏi cách tính độ dài vào quỹ. Chưa chọn cấu hình mới để đánh giá trên tập kiểm tra. [Báo cáo phép thử](ket-qua-cai-tien-phan-bo-p3.md)
