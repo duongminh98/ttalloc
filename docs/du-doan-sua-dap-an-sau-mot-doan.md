@@ -60,3 +60,22 @@ Giữ quy tắc dừng của DEER và cách bộ bảo vệ cấp đoạn giốn
 Lượng token thực dùng chênh dưới 0,01% giữa các phương án trong bảng ở từng mức. Khoảng ghép cặp theo câu được hiệu chỉnh cho tám phép so sánh trong lần này. Bộ có điều kiện hơn ngẫu nhiên từ +0,07 đến +2,99 điểm phần trăm ở quỹ 20% và từ +0,37 đến +1,66 điểm ở quỹ 30%. Kết quả này xác nhận điểm của bộ ước lượng có tín hiệu trong cùng quy tắc cấp đoạn trên tập xác thực. Khi quỹ 20%, tín hiệu đó chưa đủ mạnh để vượt cách chia quỹ của DEER.
 
 Mã và đầu ra ở `runs/p3-val-random-priority-20261205/`. Lệnh phát lại là `.venv/bin/python runs/p3-val-random-priority-20261205/replay_random.py` với `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`.
+
+## So sánh trên đủ sáu mức quỹ
+
+Mở rộng cùng bộ ước lượng có điều kiện lên cả sáu mức ngân sách. Dùng lại kết quả bộ ước lượng ở bốn mức đầu và chạy bổ sung ở 70% và 100%. Đối chứng ngẫu nhiên có năm lần xếp hạng trên mỗi lượt rút tại từng mức. Các phương án dùng cùng 400 câu xác thực, cùng 200 lượt rút và cùng seed. Bộ ước lượng được nạp lại từ đúng ba mô hình đã huấn luyện để dự đoán đáp án hiện tại, khả năng sửa sai và nguy cơ làm hỏng đáp án.
+
+| Quỹ | DEER | Chọn ngẫu nhiên | Bộ ước lượng có điều kiện | Phân bổ độc lập cấu hình P3 | Token bản có điều kiện trên 400 câu |
+|---|---:|---:|---:|---:|---:|
+| 20% | 67,59% | 64,96% | 66,45% | 65,42% | 387.660 |
+| 30% | 77,44% | 77,27% | 78,26% | 76,64% | 581.587 |
+| 40% | 81,21% | 81,18% | 81,18% | 79,98% | 775.537 |
+| 50% | 82,68% | 82,72% | 82,70% | 81,87% | 969.455 |
+| 70% | 83,15% | 83,15% | 83,15% | 85,44% | 1.114.601 |
+| 100% | 83,15% | 83,15% | 83,15% | 85,86% | 1.114.601 |
+
+Ở quỹ 20–50%, lượng token trung bình thực dùng giữa các phương án gần như bằng nhau. Tại quỹ 30%, bản có điều kiện hơn ngẫu nhiên 0,99 điểm phần trăm, khoảng hiệu chỉnh từ +0,33 đến +1,74. So với DEER, chênh lệch +0,82 điểm có khoảng hiệu chỉnh từ −0,02 đến +1,71. Tại quỹ 20%, chênh lệch so với ngẫu nhiên là +1,49 điểm và khoảng hiệu chỉnh cho lưới đầy đủ từ −0,07 đến +3,13. Khoảng này rộng hơn lần so sánh hai mức quỹ do số phép đối chiếu tăng. Tại 40% và 50%, kết quả của DEER, xếp hạng ngẫu nhiên và bộ ước lượng gần bằng nhau.
+
+Ở quỹ 70% và 100%, không có vòng nào thiếu quỹ để kích hoạt xếp hạng. Ba phương án giữ quy tắc dừng của DEER có cùng kết quả từng câu và cùng lượng token. Phương pháp phân bổ độc lập dùng 1.357.230 token ở quỹ 70% và 1.473.551 ở quỹ 100%, nhiều hơn 21,8% và 32,2% so với DEER. Mức đúng cao hơn của phương án độc lập tại hai mức này đi kèm lượng token thực dùng cao hơn.
+
+Kết quả lưu ở `runs/p3-val-conditional-full-grid-20261205/`. Chạy `full_grid.py` để tái tạo phần bổ sung với `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`. Phép thử thực hiện thêm 400 lượt của bộ ước lượng và 4.000 lượt ngẫu nhiên, toàn bộ trên tập xác thực.

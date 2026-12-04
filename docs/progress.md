@@ -1,5 +1,7 @@
 # Tiến độ
 
+**05/12/2026 — Chấm bộ ước lượng có điều kiện trên đủ sáu mức quỹ.** Ở quỹ 30%, bản kết hợp với DEER đạt 78,26% so với 77,44% của DEER, chênh lệch chưa đủ chắc. Ở quỹ 70% và 100%, không vòng nào cần xếp hạng nên kết quả trùng từng câu và lượng token với DEER. [Bảng sáu mức quỹ](du-doan-sua-dap-an-sau-mot-doan.md#so-sánh-trên-đủ-sáu-mức-quỹ)
+
 **05/12/2026 — Đối chiếu bộ ước lượng với xếp hạng ngẫu nhiên.** Phát lại 2.000 lô trên tập xác thực với cùng quy tắc dừng và cùng bộ bảo vệ. Bản có điều kiện hơn xếp hạng ngẫu nhiên 1,49 điểm ở quỹ 20% và 0,99 điểm ở quỹ 30% tại lượng token gần như bằng nhau. Bản này vẫn thấp hơn DEER ở quỹ 20%. [Kết quả](du-doan-sua-dap-an-sau-mot-doan.md#đối-chứng-xếp-hạng-ngẫu-nhiên)
 
 **05/12/2026 — Học xác suất sửa đáp án theo đoạn thực tế được yêu cầu.** Huấn luyện trên 51.340 trạng thái từ 692 câu và so sánh trên 3.200 lượt xác thực. Bản có điều kiện đạt 78,26% so với 77,44% của DEER ở quỹ 30% với lượng token gần như bằng nhau. Khoảng chênh lệch hiệu chỉnh vẫn chứa 0. Dùng riêng xác suất sửa sai làm kết quả ở quỹ 20% giảm so với cách tính lợi ích đầy đủ. [Báo cáo](du-doan-sua-dap-an-sau-mot-doan.md)
