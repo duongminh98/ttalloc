@@ -1,5 +1,7 @@
 # Tiến độ
 
+**04/12/2026 — Thử cải thiện phân bổ token trên tập xác thực.** Hoàn tất 3.600 lượt mô phỏng ghép cặp trên 400 câu ở quỹ 20% và 30%. Điểm dự đoán theo hành động với đoạn 512 token cải thiện 2,20 điểm phần trăm so với cấu hình P3 tại quỹ 20% và giảm 0,98 điểm tại quỹ 30%. Đã tách phép đổi điểm ưu tiên khỏi cách tính độ dài vào quỹ. Chưa chọn cấu hình mới để đánh giá trên tập kiểm tra. [Báo cáo phép thử](ket-qua-cai-tien-phan-bo-p3.md)
+
 **04/12/2026 — Hoàn tất phần CPU của P3 trong phạm vi năm seed.** Đã hoàn thành E1–E4, gồm 19 phép kiểm tra thành phần. Tất cả 2.800 chuỗi được chọn đều đạt kiểm tra dữ liệu. Trên 560 câu, bản 1.000 câu thấp hơn DEER ở bốn mức 20–50% và G2 chưa đạt. So sánh trực tiếp với bản 500 câu chưa thấy cải thiện ổn định theo ngân sách. [Báo cáo kết quả](ket-qua-p3-nam-seed.md)
 
 **04/12/2026 — Dừng GPU theo lịch 18:00 và tiếp tục P3 trên CPU.** Vast xác nhận 0 máy còn thuê. Chi phí ghi nhận 4,6269 USD. Snapshot kho riêng có 3.301 chuỗi đồng bộ; đã xác minh 2.800 chuỗi và 79.279 điểm ở seed 0–4 trên đủ 560 câu. Người dùng duyệt chạy tiếp CPU với phạm vi năm seed. Bản 500 câu nạp trong cây làm việc riêng với checkpoint huấn luyện gốc; bản 1.000 câu sử dụng tập đã có. Dò 50 cấu hình trên tập xác thực cho mỗi phương pháp theo lưới kế hoạch. Quy trình chạy qua khóa cấu hình và CLI đánh giá, gồm phép so ghép cặp 500–1.000, phân rã và 19 cấu hình phân tích thành phần. [Review cấu hình](review/P3a-five-seeds.md)
