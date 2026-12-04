@@ -34,3 +34,38 @@ Chạy thêm 800 lượt với đoạn tối đa 512 token. Hai biến thể ch�
 Trong các cấu hình đã thử, bản theo hành động 512 có dấu hiệu cải thiện ở quỹ 20% và giảm ở quỹ 30%. Chưa xác nhận được một cấu hình cải thiện ổn định ở hai mức. Kết quả P3 và cổng G2 giữ theo lần đánh giá đã khóa.
 
 Mã chạy và đầu ra nằm ở `runs/p3-val-allocation-followup-20261204/`. `means.csv` ghi độ chính xác và chi phí, `comparisons.csv` ghi các phép so ghép, `per_question.parquet` ghi kết quả từng câu, và thư mục `rank-only/` ghi lượt thử chỉ đổi điểm xếp hạng. Để tái lập trên cùng workspace, chạy `.venv/bin/python runs/p3-val-allocation-followup-20261204/run.py` với `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`, sau đó chạy lại lệnh với `--rank-only`.
+
+## Mở rộng lên đủ sáu mức quỹ
+
+So sánh đủ chín phương án ở quỹ 20%, 30%, 40%, 50%, 70% và 100% trên cùng 400 câu xác thực. Hai mức đầu tái sử dụng các kết quả đã ghép cặp. Bốn mức sau dùng cùng quy trình với 200 lượt rút mỗi mức. Mỗi lần rút dùng cùng câu, seed và trần token giữa các phương án.
+
+Mốc Full chấm đáp án cuối trên cùng các chuỗi đã ghi. Chuỗi chạm trần ghi dùng đáp án được gợi ở điểm cuối có sẵn. Mốc này dùng hết suy luận đã ghi, cộng token trả lời cuối và không tính các lần gợi đáp án giữa chừng. Chi phí Full được báo riêng với kết quả theo từng trần ngân sách.
+
+| Phương án | 20% | 30% | 40% | 50% | 70% | 100% |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| DEER | 67,59% | 77,44% | 81,21% | 82,68% | 83,15% | 83,15% |
+| Cấu hình chính P3, đoạn 1.024 | 65,42% | 76,64% | 79,98% | 81,87% | 85,44% | 85,86% |
+| Điểm đa mốc, đoạn 512 | 65,43% | 76,03% | 79,44% | 81,70% | 85,13% | 85,91% |
+| Điểm tại mốc 512, đoạn 512 | 66,85% | 74,36% | 79,09% | 81,44% | 82,24% | 82,24% |
+| Điểm tại mốc 1.024, đoạn 1.024 | 65,26% | 76,77% | 80,03% | 81,92% | 85,24% | 85,24% |
+| Dự đoán theo hành động, đoạn 512 | 67,63% | 75,65% | 79,57% | 81,99% | 85,62% | 85,72% |
+| Dự đoán theo hành động, đoạn 1.024 | 65,14% | 76,95% | 79,92% | 81,95% | 85,45% | 85,60% |
+| Chỉ đổi điểm theo hành động, đoạn 512 | 65,96% | 76,35% | 80,25% | 82,16% | 85,62% | 85,72% |
+| Chỉ đổi điểm tại mốc 512, đoạn 512 | 65,29% | 75,14% | 79,19% | 81,42% | 82,24% | 82,24% |
+
+Token trung bình thực dùng trên 400 câu cho ba phương án chính.
+
+| Trần quỹ | DEER | Cấu hình P3 | Dự đoán theo hành động, đoạn 512 |
+| --- | ---: | ---: | ---: |
+| 20% | 387.648 | 387.682 | 387.671 |
+| 30% | 581.570 | 581.596 | 581.603 |
+| 40% | 775.494 | 775.524 | 775.523 |
+| 50% | 969.435 | 969.441 | 969.462 |
+| 70% | 1.114.601 | 1.357.230 | 1.353.775 |
+| 100% | 1.114.601 | 1.473.551 | 1.370.291 |
+
+Mốc Full đạt **87,67%**, trung bình **1.936.776 token** cho 400 câu.
+
+Ở quỹ 20%, bản dự đoán theo hành động với đoạn 512 token tăng 2,20 điểm phần trăm so với cấu hình P3 và đạt xấp xỉ DEER. Từ 30% đến 50%, DEER cho độ chính xác quan sát cao hơn ở cùng lượng token. Ở 70% và 100%, bản 512 dùng lần lượt nhiều hơn DEER 21,5% và 22,9% token. Tại quỹ 100%, bản 512 giảm 7,0% token so với cấu hình chính P3 và giảm 0,14 điểm phần trăm độ chính xác.
+
+Đây là kết quả mô phỏng trên tập xác thực. Thư mục `runs/p3-val-allocation-followup-20261204/full/` có bảng đầy đủ gồm 10.800 lượt mô phỏng, kết quả từng câu, so sánh ghép theo câu và mốc Full. Lệnh chạy là `.venv/bin/python runs/p3-val-allocation-followup-20261204/full/full_grid.py` với cùng thiết lập số luồng như phép thử hai mức quỹ.
