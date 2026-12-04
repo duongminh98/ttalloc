@@ -1,5 +1,7 @@
 # Tiến độ
 
+**04/12/2026 — Hoàn tất phần CPU của P3 trong phạm vi năm seed.** Đã hoàn thành E1–E4, gồm 19 phép kiểm tra thành phần. Tất cả 2.800 chuỗi được chọn đều đạt kiểm tra dữ liệu. Trên 560 câu, bản 1.000 câu thấp hơn DEER ở bốn mức 20–50% và G2 chưa đạt. So sánh trực tiếp với bản 500 câu chưa thấy cải thiện ổn định theo ngân sách. [Báo cáo kết quả](ket-qua-p3-nam-seed.md)
+
 **04/12/2026 — Dừng GPU theo lịch 18:00 và tiếp tục P3 trên CPU.** Vast xác nhận 0 máy còn thuê. Chi phí ghi nhận 4,6269 USD. Snapshot kho riêng có 3.301 chuỗi đồng bộ; đã xác minh 2.800 chuỗi và 79.279 điểm ở seed 0–4 trên đủ 560 câu. Người dùng duyệt chạy tiếp CPU với phạm vi năm seed. Bản 500 câu nạp trong cây làm việc riêng với checkpoint huấn luyện gốc; bản 1.000 câu sử dụng tập đã có. Dò 50 cấu hình trên tập xác thực cho mỗi phương pháp theo lưới kế hoạch. Quy trình chạy qua khóa cấu hình và CLI đánh giá, gồm phép so ghép cặp 500–1.000, phân rã và 19 cấu hình phân tích thành phần. [Review cấu hình](review/P3a-five-seeds.md)
 
 **03/12/2026 — Đã tạo máy cho lượt ghi P3.** RTX 3090 số 63879221, offer 62968206, khởi chạy 19:17 giờ Việt Nam. Job `p3_log` dùng `TTALLOC_TRAIN_LIMIT=1000` và `TTALLOC_REUSE_TRAIN_ONLY=1` để kiểm tra checkpoint huấn luyện trước khi ghi 4.480 chuỗi kiểm tra. Trần 6,10 USD và biên dừng 0,25 USD. API báo giá máy đã thuê gồm 60 GB là 0,20333 USD/giờ, cao hơn báo giá tìm kiếm 0,18889 USD/giờ. Giới hạn theo dõi Cloud rút xuống 28 giờ, khoảng 23:17 ngày 04/12, dự toán 6,03 USD gồm mạng dự phòng và biên dừng. Giám sát Cloud kiểm tra mỗi 300 giây và máy có bộ dừng độc lập. Cấu hình đánh giá sẽ được duyệt trước khi dùng dữ liệu kiểm tra để chấm phương pháp. Hai bản LightGBM 500 và 1.000 câu đã nạp lại được. Phép đối chiếu cỡ tập huấn luyện dùng hai bản này với cùng điều kiện.
@@ -136,7 +138,7 @@ Audit và báo cáo đã được kiểm tra tính toàn vẹn, lưu local/HF; b
 | P2a, P2b, P2c (review) | đạt | `c142ee5` | Báo cáo trong `docs/review/` |
 | P2, bước chạy 1–4 | đã chạy đến G1, chờ quyết định | | G1 không đạt ở xếp hạng lợi ích và chênh lệch độ chính xác |
 | P3.T3–T6 | mã xong | | Ablation (19 config ở `configs/experiments/e4/`), `tune`, `lock`, `eval-test`, config E1–E4 |
-| P3, bước chạy 1–4 | chưa | | Vast `p3_log`; phần còn lại trên CPU |
+| P3, bước chạy 1–4 | đã chạy trong phạm vi năm seed | | E1–E4 hoàn tất; G2 chưa đạt |
 | P4.T1–T4 | mã xong | | `online run`, kiểm thử phát lại (`tests/integration/test_p4_replay.py`), smoke GPU, `e5_online.yaml`, `gate g3` |
 | P4.T5 | mã xong | | Dùng `baseline full/deer` trong công việc `p4_online` |
 | P4, bước chạy 1–2 | chưa | | Vast `p4_online` (cần duyệt test_main) |
