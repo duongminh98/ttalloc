@@ -79,3 +79,18 @@ Mở rộng cùng bộ ước lượng có điều kiện lên cả sáu mức n
 Ở quỹ 70% và 100%, không có vòng nào thiếu quỹ để kích hoạt xếp hạng. Ba phương án giữ quy tắc dừng của DEER có cùng kết quả từng câu và cùng lượng token. Phương pháp phân bổ độc lập dùng 1.357.230 token ở quỹ 70% và 1.473.551 ở quỹ 100%, nhiều hơn 21,8% và 32,2% so với DEER. Mức đúng cao hơn của phương án độc lập tại hai mức này đi kèm lượng token thực dùng cao hơn.
 
 Kết quả lưu ở `runs/p3-val-conditional-full-grid-20261205/`. Chạy `full_grid.py` để tái tạo phần bổ sung với `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`. Phép thử thực hiện thêm 400 lượt của bộ ước lượng và 4.000 lượt ngẫu nhiên, toàn bộ trên tập xác thực.
+
+## Thử huấn luyện trực tiếp theo cặp
+
+Huấn luyện LightGBM với mục tiêu xếp hạng theo cặp. Các trạng thái được ghép theo điều kiện quỹ đã ghi và cùng yêu cầu cấp 1.024 token. Nhãn ưu tiên sai thành đúng trước, giữ nguyên kết quả kế tiếp, và đúng thành sai cuối cùng. Dữ liệu cũ chưa lưu ID vòng, nên nhóm được dựng từ mức quỹ, cách phát lại, độ dài yêu cầu và hai thống kê quỹ khả dụng. Dùng 50.106 bản ghi thuộc 680 nhóm có nhãn khác nhau. Việc chọn số cây tách theo ID câu trong tập huấn luyện. Đánh giá trên 400 câu xác thực với 200 lượt rút mỗi mức quỹ, dùng cùng cách cấp đoạn.
+
+| Quỹ | Xếp ngẫu nhiên | Xếp hạng theo cặp | Bộ ước lượng có điều kiện | DEER |
+|---|---:|---:|---:|---:|
+| 20% | 64,96% | 65,90% | 66,45% | 67,59% |
+| 30% | 77,27% | 77,94% | 78,26% | 77,44% |
+
+Lượng token thực dùng gần như bằng nhau. So với mô hình có điều kiện, bản xếp hạng theo cặp giảm 0,54 điểm phần trăm ở 20% và 0,32 điểm ở 30%. Cả hai khoảng hiệu chỉnh ghép cặp chứa 0. Phép thử chưa cho thấy đổi mục tiêu học sang xếp hạng theo cặp cải thiện kết quả với nhãn hiện có.
+
+Đối chiếu token của các seed trong cùng câu cho thấy 0 trong 13.739 trạng thái huấn luyện riêng biệt có lượt khác đi qua đúng tiền tố tại điểm quyết định rồi sinh tiếp theo một nhánh khác. Vì vậy các nhãn trong phép thử trên vẫn đến từ một lần sinh tiếp đã ghi cho mỗi tiền tố. Đã chuẩn bị 32 cặp gồm 64 tiền tố từ các câu huấn luyện riêng biệt, chọn sát ngưỡng dự trù cấp tiếp tại quỹ 20% theo điểm mô hình cũ. Kế hoạch thăm dò giữ nguyên từng tiền tố và lấy sáu lượt cho mỗi lựa chọn dừng ngay, sinh thêm tối đa 512 token và sinh thêm tối đa 1.024 token. Phần sinh tiếp tối đa 589.824 token suy luận trước chi phí trả lời. Việc chọn tiền tố, huấn luyện thử và đánh giá đều thực hiện trên CPU. Lượt lấy mẫu nhánh mới cần một runtime có GPU.
+
+Mã, bảng ghép, mô hình thử và danh sách tiền tố cho pilot nằm ở `runs/p3-val-pairwise-20261205/`. Dùng `run.py` để tái lập phép huấn luyện và `prepare_prefixes.py` để tạo danh sách tiền tố với cùng thiết lập luồng như các phép thử trước.
