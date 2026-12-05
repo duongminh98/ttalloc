@@ -110,3 +110,22 @@ Hoàn thành 1.152 nhãn trên 64 tiền tố thuộc 32 cặp của tập huấ
 Trong 32 cặp sát ngưỡng ưu tiên, ở mức 512 token, câu hiện được xếp trên có lợi ích thực nghiệm cao hơn trong 8 cặp, thấp hơn trong 4 cặp, và 20 cặp hòa. Ở mức 1.024 token, số tương ứng là 7, 6 và 19. Một lần sinh tiếp có thể tạo nhãn khác nhau cho cùng tiền tố. Ở pilot này, đa số tiền tố vẫn cho kết quả ổn định qua sáu lượt, gồm nhiều trường hợp chưa sửa được. Đây là tập tiền tố huấn luyện chọn có chủ đích, dùng để nghiên cứu nhãn và chưa dùng làm kết quả đánh giá với DEER.
 
 Đầu ra đủ 1.152 dòng nằm trong `runs/pairwise_pilot/branches.parquet`, cùng bảng theo tiền tố và tóm tắt phân tích. Máy Vast 64217159 đã được thu hồi sau khi hoàn thành. Thời gian quan sát khoảng 36 phút và chi phí ghi nhận 0,084 USD, trong giới hạn được duyệt.
+
+## So sánh huấn luyện bằng một lượt và sáu lượt
+
+Giữ nguyên 64 tiền tố, 32 cặp, đặc trưng, bộ ước lượng gốc và quy tắc cấp đoạn. Học một hiệu chỉnh có điều chuẩn cho chênh lệch điểm giữa hai câu của mỗi cặp. Nhãn là mức thay đổi đúng hoặc sai khi dùng đoạn tối đa 1.024 token so với dừng ngay. Bản một lượt dùng nhãn ở lần lấy mẫu đầu tiên. Bản sáu lượt dùng chênh lệch tỷ lệ đúng trung bình qua sáu lần. Nhãn ở 8/64 tiền tố thay đổi khi dùng tỷ lệ đúng thay cho lượt đầu. Hiệu chỉnh chỉ áp dụng ở các quyết định có cùng độ dài yêu cầu với dữ liệu huấn luyện.
+
+| Phương án trên 400 câu xác thực | Quỹ 20% | Quỹ 30% |
+|---|---:|---:|
+| DEER | 67,59% | 77,44% |
+| Bộ ước lượng trước hiệu chỉnh | 66,45% | 78,26% |
+| Hiệu chỉnh từ lượt đầu tiên | 66,54% | 78,26% |
+| Hiệu chỉnh từ trung bình sáu lượt | 66,68% | 78,15% |
+
+Với 200 lần rút ghép cặp và lượng token gần như bằng nhau ở mỗi mức, bản sáu lượt hơn bản một lượt 0,14 điểm phần trăm ở quỹ 20% và thấp hơn 0,11 điểm ở quỹ 30%. Hai khoảng chênh lệch hiệu chỉnh đều chứa 0.
+
+Để kiểm tra ảnh hưởng của lần lấy mẫu đầu tiên, huấn luyện thêm năm bản một lượt, mỗi bản dùng một lượt khác của toàn bộ 64 tiền tố. Bản sáu lượt đạt 66,68% và 78,15%, còn trung bình của sáu bản một lượt là 66,62% và 78,11%. Chênh lệch lần lượt là +0,06 điểm phần trăm ở quỹ 20% và +0,04 điểm ở quỹ 30%. Khoảng ghép cặp theo câu, hiệu chỉnh cho hai mức quỹ, lần lượt là [−0,11; +0,23] và [−0,06; +0,14] điểm. Kết quả dùng 2.800 lượt xác thực mới, gồm 800 lượt của phép so chính và 2.000 lượt kiểm tra độ nhạy. Các phương án dùng gần như cùng lượng token và không lượt nào vượt trần.
+
+Pilot xác nhận một số nhãn phụ thuộc lượt lấy mẫu. Với 32 cặp và cách hiệu chỉnh hiện tại, lợi ích của nhãn sáu lượt trong quyết định cấp token chưa đủ rõ. Phép thử dùng các nhánh tối đa 1.024 token, tương ứng với độ dài yêu cầu của các điểm dùng để học hiệu chỉnh. Kết quả trên tập xác thực chưa cho thấy ưu thế trước DEER ở quỹ 20%.
+
+Mã và số liệu ở `runs/p3-val-one-vs-six-20261205/`. Chạy `compare_labels.py` để tái tạo phép so chính và `sensitivity.py` để kiểm tra từng lượt làm nhãn đơn, với `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`.

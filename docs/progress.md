@@ -1,5 +1,7 @@
 # Tiến độ
 
+**05/12/2026 — So sánh nhãn một lượt và sáu lượt trên cùng tiền tố.** Huấn luyện cùng một dạng hiệu chỉnh trên 32 cặp, sau đó chấm 2.800 lượt xác thực mới. Bản sáu lượt hơn trung bình các bản một lượt 0,06 điểm ở quỹ 20% và 0,04 điểm ở quỹ 30%; cả hai khoảng hiệu chỉnh chứa 0. [Kết quả](du-doan-sua-dap-an-sau-mot-doan.md#so-sánh-huấn-luyện-bằng-một-lượt-và-sáu-lượt)
+
 **05/12/2026 — Hoàn thành GPU pilot thu nhãn lặp từ cùng tiền tố.** Xác minh đủ 1.152 kết quả trên 64 tiền tố huấn luyện. Có 10/64 tiền tố ở mức 512 và 8/64 ở mức 1.024 cho cả kết quả đúng và sai giữa sáu nhánh. Máy 64217159 đã được thu hồi. Chi phí quan sát 0,084 USD. [Báo cáo pilot](du-doan-sua-dap-an-sau-mot-doan.md#pilot-gpu-sinh-nhiều-lượt-từ-cùng-tiền-tố)
 
 **05/12/2026 — Chuẩn bị job GPU thu nhãn lặp cho bộ ước lượng.** Job `pairwise_pilot` dùng riêng 64 tiền tố huấn luyện, 6 lượt trên mỗi hành động dừng ngay, tiếp tục 512 và tiếp tục 1.024 token. Đã kiểm checksum đầu vào, tính đúng độ dài tiền tố và chạy mô phỏng qua LiveSource trên CPU. Phần đồng bộ chỉ tải bộ đầu vào nhỏ của pilot và đẩy đầu ra của công việc này. Đã tìm offer RTX 3090 đã xác minh. Đang chờ duyệt trần thời gian và chi phí.
