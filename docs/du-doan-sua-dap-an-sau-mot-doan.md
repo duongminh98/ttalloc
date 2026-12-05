@@ -94,3 +94,19 @@ Lượng token thực dùng gần như bằng nhau. So với mô hình có đi�
 Đối chiếu token của các seed trong cùng câu cho thấy 0 trong 13.739 trạng thái huấn luyện riêng biệt có lượt khác đi qua đúng tiền tố tại điểm quyết định rồi sinh tiếp theo một nhánh khác. Vì vậy các nhãn trong phép thử trên vẫn đến từ một lần sinh tiếp đã ghi cho mỗi tiền tố. Đã chuẩn bị 32 cặp gồm 64 tiền tố từ các câu huấn luyện riêng biệt, chọn sát ngưỡng dự trù cấp tiếp tại quỹ 20% theo điểm mô hình cũ. Kế hoạch thăm dò giữ nguyên từng tiền tố và lấy sáu lượt cho mỗi lựa chọn dừng ngay, sinh thêm tối đa 512 token và sinh thêm tối đa 1.024 token. Phần sinh tiếp tối đa 589.824 token suy luận trước chi phí trả lời. Việc chọn tiền tố, huấn luyện thử và đánh giá đều thực hiện trên CPU. Lượt lấy mẫu nhánh mới cần một runtime có GPU.
 
 Mã, bảng ghép, mô hình thử và danh sách tiền tố cho pilot nằm ở `runs/p3-val-pairwise-20261205/`. Dùng `run.py` để tái lập phép huấn luyện và `prepare_prefixes.py` để tạo danh sách tiền tố với cùng thiết lập luồng như các phép thử trước.
+
+## Pilot GPU sinh nhiều lượt từ cùng tiền tố
+
+Hoàn thành 1.152 nhãn trên 64 tiền tố thuộc 32 cặp của tập huấn luyện. Mỗi tiền tố có sáu lượt dừng ngay, sáu nhánh tối đa 512 token và sáu nhánh tối đa 1.024 token. Sáu nhánh suy luận của mỗi phương án dùng sáu seed riêng. Đáp án khi dừng dùng cách chấm xác định giống quy trình hiện tại. Đã đối chiếu các khóa đầu vào, nhãn, giới hạn token và mã băm kế hoạch giữa máy GPU và Cloud.
+
+| Phương án | Số lượt đúng | Độ chính xác | Tiền tố có cả lượt đúng lẫn sai | Token suy luận sinh thêm |
+|---|---:|---:|---:|---:|
+| Dừng ngay | 36/384 | 9,38% | 0/64 | 0 |
+| Sinh thêm tối đa 512 token | 87/384 | 22,66% | 10/64 | 150.151 |
+| Sinh thêm tối đa 1.024 token | 101/384 | 26,30% | 8/64 | 169.263 |
+
+Ở đoạn 512 token có 52 lượt sai thành đúng và 1 lượt đúng thành sai so với trả lời ngay. Ở đoạn 1.024 token có 66 lượt sai thành đúng và 1 lượt đúng thành sai. Hai mức là trần cấp đoạn. Mốc chuyển ý có thể kết thúc đoạn sớm, nên trung vị phần sinh thêm của hai phương án lần lượt là 373,5 và 372,5 token.
+
+Trong 32 cặp sát ngưỡng ưu tiên, ở mức 512 token, câu hiện được xếp trên có lợi ích thực nghiệm cao hơn trong 8 cặp, thấp hơn trong 4 cặp, và 20 cặp hòa. Ở mức 1.024 token, số tương ứng là 7, 6 và 19. Một lần sinh tiếp có thể tạo nhãn khác nhau cho cùng tiền tố. Ở pilot này, đa số tiền tố vẫn cho kết quả ổn định qua sáu lượt, gồm nhiều trường hợp chưa sửa được. Đây là tập tiền tố huấn luyện chọn có chủ đích, dùng để nghiên cứu nhãn và chưa dùng làm kết quả đánh giá với DEER.
+
+Đầu ra đủ 1.152 dòng nằm trong `runs/pairwise_pilot/branches.parquet`, cùng bảng theo tiền tố và tóm tắt phân tích. Máy Vast 64217159 đã được thu hồi sau khi hoàn thành. Thời gian quan sát khoảng 36 phút và chi phí ghi nhận 0,084 USD, trong giới hạn được duyệt.
