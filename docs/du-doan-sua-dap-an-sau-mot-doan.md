@@ -129,3 +129,22 @@ Với 200 lần rút ghép cặp và lượng token gần như bằng nhau ở m
 Pilot xác nhận một số nhãn phụ thuộc lượt lấy mẫu. Với 32 cặp và cách hiệu chỉnh hiện tại, lợi ích của nhãn sáu lượt trong quyết định cấp token chưa đủ rõ. Phép thử dùng các nhánh tối đa 1.024 token, tương ứng với độ dài yêu cầu của các điểm dùng để học hiệu chỉnh. Kết quả trên tập xác thực chưa cho thấy ưu thế trước DEER ở quỹ 20%.
 
 Mã và số liệu ở `runs/p3-val-one-vs-six-20261205/`. Chạy `compare_labels.py` để tái tạo phép so chính và `sensitivity.py` để kiểm tra từng lượt làm nhãn đơn, với `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1`.
+
+### Mở rộng so sánh nhãn một lượt và sáu lượt lên đủ sáu mức quỹ
+
+Dùng lại các lượt ở quỹ 20% và 30%, rồi chấm đủ bảy bản ở quỹ 40%, 50%, 70% và 100%. Sáu bản một lượt giữ đúng công thức học và lần lấy mẫu tương ứng. Bản sáu lượt dùng đúng hệ số của phép thử trước. Mỗi phương án dùng chung 400 câu xác thực, 200 lượt rút và cùng trần ngân sách ở mỗi mức. Điểm của nhóm một lượt là trung bình qua sáu bản, tính ghép theo câu và lượt rút.
+
+| Quỹ | DEER | Hiệu chỉnh từ một lượt, trung bình sáu bản | Hiệu chỉnh từ sáu lượt | Token thực dùng của bản sáu lượt trên 400 câu |
+|---|---:|---:|---:|---:|
+| 20% | 67,59% | 66,62% | 66,68% | 387.666 |
+| 30% | 77,44% | 78,11% | 78,15% | 581.601 |
+| 40% | 81,21% | 81,22% | 81,25% | 775.519 |
+| 50% | 82,68% | 82,72% | 82,71% | 969.419 |
+| 70% | 83,15% | 83,15% | 83,15% | 1.114.601 |
+| 100% | 83,15% | 83,15% | 83,15% | 1.114.601 |
+
+Lượng token giữa các phương án gần như bằng nhau tại từng mức. Trong quỹ 20–50%, chênh lệch giữa bản sáu lượt và trung bình bản một lượt nằm từ −0,01 đến +0,06 điểm phần trăm. Các khoảng hiệu chỉnh ghép cặp đều chứa 0. Tại 70% và 100%, quỹ đủ cho các đoạn DEER yêu cầu nên không dùng điểm hiệu chỉnh. Các bản trùng từng đáp án đúng/sai và số token ở hai mức này.
+
+Bản sáu lượt có số đúng quan sát cao hơn DEER 0,71 điểm ở quỹ 30%, với khoảng hiệu chỉnh từ −0,12 đến +1,56 điểm. Bản này vẫn thấp hơn DEER 0,91 điểm ở quỹ 20%. Kết quả đủ sáu mức chưa cho thấy nhãn lặp giúp cải thiện phân bổ rõ rệt trong phạm vi 32 cặp.
+
+Kết quả tại `runs/p3-val-one-vs-six-20261205/full/` gồm 5.600 lượt bổ sung và 2.800 lượt dùng lại. Chạy `full_grid.py` để tái lập hoặc thêm `--summarize-existing` để chỉ tổng hợp từ tệp lượt đã ghi.

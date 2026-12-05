@@ -1,5 +1,7 @@
 # Tiến độ
 
+**05/12/2026 — Chấm đủ sáu mức quỹ cho nhãn một lượt và sáu lượt.** Thêm 5.600 lượt xác thực ghép cặp. Chênh lệch quan sát nằm trong −0,01 đến +0,06 điểm phần trăm. Ở quỹ 70% và 100%, các bản trùng từng câu và token với DEER. [Bảng sáu mức](du-doan-sua-dap-an-sau-mot-doan.md#mở-rộng-so-sánh-nhãn-một-lượt-và-sáu-lượt-lên-đủ-sáu-mức-quỹ)
+
 **05/12/2026 — So sánh nhãn một lượt và sáu lượt trên cùng tiền tố.** Huấn luyện cùng một dạng hiệu chỉnh trên 32 cặp, sau đó chấm 2.800 lượt xác thực mới. Bản sáu lượt hơn trung bình các bản một lượt 0,06 điểm ở quỹ 20% và 0,04 điểm ở quỹ 30%; cả hai khoảng hiệu chỉnh chứa 0. [Kết quả](du-doan-sua-dap-an-sau-mot-doan.md#so-sánh-huấn-luyện-bằng-một-lượt-và-sáu-lượt)
 
 **05/12/2026 — Hoàn thành GPU pilot thu nhãn lặp từ cùng tiền tố.** Xác minh đủ 1.152 kết quả trên 64 tiền tố huấn luyện. Có 10/64 tiền tố ở mức 512 và 8/64 ở mức 1.024 cho cả kết quả đúng và sai giữa sáu nhánh. Máy 64217159 đã được thu hồi. Chi phí quan sát 0,084 USD. [Báo cáo pilot](du-doan-sua-dap-an-sau-mot-doan.md#pilot-gpu-sinh-nhiều-lượt-từ-cùng-tiền-tố)
