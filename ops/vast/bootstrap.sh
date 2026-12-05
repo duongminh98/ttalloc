@@ -26,6 +26,9 @@ FIX_WAIT="${TTALLOC_FIX_WAIT:-2700}"
 MAX_ATTEMPTS="${TTALLOC_MAX_ATTEMPTS:-4}"
 LOG=/root/job.log
 SYNC_PATHS="data/logs data/questions data/estimators data/tables runs docs/test-log.md"
+if [ "$JOB" = pairwise_pilot ]; then
+  SYNC_PATHS="runs/pairwise_pilot"
+fi
 export PYTHONUNBUFFERED=1 HF_HUB_ENABLE_HF_TRANSFER=0
 uses_p2_checkpoint() { [[ "$JOB" = p2_log || "$JOB" = p2_extend_train ]]; }
 if uses_p2_checkpoint; then
@@ -62,6 +65,12 @@ python3 -c "import vllm, torch; print('vllm', vllm.__version__, 'torch', torch._
 if uses_p2_checkpoint; then
   if ! hf pull data/logs/qwen3_1_7b/val data/logs/qwen3_1_7b/train || ! python3 ops/vast/p2_checkpoint.py restore-check; then
     status failed "khôi phục checkpoint P2 lỗi"
+    put_log
+    exit 1
+  fi
+elif [ "$JOB" = pairwise_pilot ]; then
+  if ! hf pull data/pairwise_pilot runs/pairwise_pilot; then
+    status failed "khôi phục đầu vào pilot lỗi"
     put_log
     exit 1
   fi

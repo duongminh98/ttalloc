@@ -1,5 +1,7 @@
 # Tiến độ
 
+**05/12/2026 — Chuẩn bị job GPU thu nhãn lặp cho bộ ước lượng.** Job `pairwise_pilot` dùng riêng 64 tiền tố huấn luyện, 6 lượt trên mỗi hành động dừng ngay, tiếp tục 512 và tiếp tục 1.024 token. Đã kiểm checksum đầu vào, tính đúng độ dài tiền tố và chạy mô phỏng qua LiveSource trên CPU. Phần đồng bộ chỉ tải bộ đầu vào nhỏ của pilot và đẩy đầu ra của công việc này. Đã tìm offer RTX 3090 đã xác minh. Đang chờ duyệt trần thời gian và chi phí.
+
 **05/12/2026 — Thử đổi mục tiêu học sang xếp hạng theo cặp.** Trên tập xác thực, bản xếp hạng đạt 65,90% và 77,94% ở quỹ 20% và 30%, thấp hơn bản có điều kiện trên dữ liệu sẵn có. Không có nhánh độc lập từ cùng tiền tố tại 13.739 trạng thái huấn luyện đã xét. Đã chuẩn bị 64 tiền tố để thử thu nhãn lặp. [Kết quả](du-doan-sua-dap-an-sau-mot-doan.md#thử-huấn-luyện-trực-tiếp-theo-cặp)
 
 **05/12/2026 — Chấm bộ ước lượng có điều kiện trên đủ sáu mức quỹ.** Ở quỹ 30%, bản kết hợp với DEER đạt 78,26% so với 77,44% của DEER, chênh lệch chưa đủ chắc. Ở quỹ 70% và 100%, không vòng nào cần xếp hạng nên kết quả trùng từng câu và lượng token với DEER. [Bảng sáu mức quỹ](du-doan-sua-dap-an-sau-mot-doan.md#so-sánh-trên-đủ-sáu-mức-quỹ)
