@@ -1,5 +1,7 @@
 # Tiến độ
 
+**06/12/2026 — Bắt đầu ghi 504 lượt giải trên tập độc lập.** Máy Entrypoint `64379011` không đăng ký trạng thái công việc và chưa ghi dữ liệu, nên đã thu hồi. Máy `64379549`, offer `62697203`, giá 0,22000 USD/giờ, tải gói mã riêng bằng HTTPS trước bước cài gói và đã khởi tạo vLLM thành công. Logger ghi 63 câu × 8 seed với mã cấu hình ghi `4c7298df1c40`. Nhịp kiểm tra Cloud ổn định là 300 giây. Các lần thay thế tính chung trần đã duyệt.
+
 **06/12/2026 — Khởi chạy ghi dữ liệu cho phép xác nhận độc lập.** Người dùng duyệt 5 giờ và 1,50 USD, gồm biên dừng 0,25 USD. Đã khóa cấu hình `b27bf870b3a3` để chấm đủ sáu mức quỹ sau khi có log. Máy đầu `64378199` được thu hồi ngay khi API báo 0,24556 USD/giờ cho ổ 60 GB, cao hơn giá tìm kiếm. Máy thay thế `64378244`, offer `62968202`, được xác nhận ở 0,20333 USD/giờ. Hai lần thuê dùng chung trần thời gian và chi phí. Đã sửa lệnh tìm offer để gửi dung lượng cấp phát và kiểm mức giá trả về. [Thiết kế đánh giá](doi-chieu-p3-tren-tap-doc-lap.md)
 
 **06/12/2026 — Chuyển lượt ghi độc lập sang Entrypoint.** Máy `64378244` bị kẹt khi Vast tải chỉ mục APT để cài SSH, trước khi bắt đầu ghi. Đã thu hồi máy đó. Máy `64379011` dùng cùng offer, image và giá 0,20333 USD/giờ. Máy chạy script giám sát trực tiếp trong container và chia sẻ trần tích lũy đã duyệt với hai lần khởi động trước.
