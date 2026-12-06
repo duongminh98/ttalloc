@@ -160,6 +160,19 @@ def test_vast_create_body_hides_key(monkeypatch: pytest.MonkeyPatch) -> None:
         vast.job_env("nope", None, False)
     q = vast.build_query(0.3, interruptible=True, limit=5)
     assert q["type"] == "bid" and q["dph_total"] == {"lte": 0.3} and q["gpu_name"] == {"eq": "RTX 3090"}
+    assert q["allocated_storage"] == 60 and q["disk_space"] == {"gte": 60}
+
+
+def test_vast_search_filters_prices_for_requested_disk(monkeypatch: pytest.MonkeyPatch) -> None:
+    vast = _load("ops/vast/vast.py")
+
+    def call(method: str, path: str, body: dict) -> dict:
+        assert (method, path) == ("POST", "/bundles/")
+        assert body["allocated_storage"] == 80 and body["disk_space"] == {"gte": 80}
+        return {"offers": [{"id": 1, "dph_total": 0.24}, {"id": 2, "dph_total": 0.20}]}
+
+    monkeypatch.setattr(vast, "call", call)
+    assert vast.search(0.22, interruptible=False, limit=5, disk_gb=80) == [{"id": 2, "dph_total": 0.20}]
 
 
 def test_vast_instances_pages_v1(monkeypatch: pytest.MonkeyPatch) -> None:

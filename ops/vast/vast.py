@@ -49,8 +49,8 @@ DEFAULT_QUERY: dict[str, Any] = {
     "cpu_cores_effective": {"gte": 8},
     "cpu_ram": {"gte": 32 * 1024},
     "inet_down": {"gte": 300},
-    "disk_space": {"gte": 60},
 }
+DEFAULT_DISK_GB = 60
 
 ONSTART = r"""#!/bin/bash
 set -e
@@ -123,10 +123,13 @@ def call(method: str, path: str, body: dict[str, Any] | None = None, query: str 
 
 
 def build_query(
-    max_dph: float, interruptible: bool, limit: int, gpu: str = "RTX 3090", min_vram_gb: int = 0
+    max_dph: float, interruptible: bool, limit: int, gpu: str = "RTX 3090", min_vram_gb: int = 0,
+    disk_gb: int = DEFAULT_DISK_GB,
 ) -> dict[str, Any]:
     q = dict(DEFAULT_QUERY)
     q["gpu_name"] = {"eq": gpu}  # so loại GPU theo chi phí mỗi token bằng gpu_check (ADR-016)
+    q["disk_space"] = {"gte": disk_gb}
+    q["allocated_storage"] = disk_gb
     if min_vram_gb:
         q["gpu_ram"] = {"gte": min_vram_gb * 1024}
     q["dph_total"] = {"lte": max_dph}
@@ -137,11 +140,12 @@ def build_query(
 
 
 def search(
-    max_dph: float, interruptible: bool, limit: int, gpu: str = "RTX 3090", min_vram_gb: int = 0
+    max_dph: float, interruptible: bool, limit: int, gpu: str = "RTX 3090", min_vram_gb: int = 0,
+    disk_gb: int = DEFAULT_DISK_GB,
 ) -> list[dict[str, Any]]:
-    res = call("POST", "/bundles/", build_query(max_dph, interruptible, limit, gpu, min_vram_gb))
+    res = call("POST", "/bundles/", build_query(max_dph, interruptible, limit, gpu, min_vram_gb, disk_gb))
     offers: list[dict[str, Any]] = res.get("offers", [])
-    return offers
+    return [offer for offer in offers if offer.get("dph_total", float("inf")) <= max_dph]
 
 
 def job_names() -> list[str]:
@@ -293,6 +297,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("search")
     p.add_argument("--max-dph", type=float, default=0.40, help="giá tối đa USD/giờ, đã gồm ổ đĩa")
+    p.add_argument("--disk", type=int, default=DEFAULT_DISK_GB, help="dung lượng ổ đĩa dùng để tính giá (GB)")
     p.add_argument("--interruptible", action="store_true", help="máy có thể bị ngắt (rẻ hơn; logger chạy tiếp được)")
     p.add_argument("--limit", type=int, default=10)
     p.add_argument("--gpu", default="RTX 3090", help='tên GPU của Vast, ví dụ "A100 SXM4", "RTX 5090"')
@@ -300,7 +305,7 @@ def main() -> None:
     p = sub.add_parser("create")
     p.add_argument("--offer", type=int, required=True)
     p.add_argument("--job", required=True)
-    p.add_argument("--disk", type=int, default=60)
+    p.add_argument("--disk", type=int, default=DEFAULT_DISK_GB)
     p.add_argument("--price", type=float, help="giá đặt cho máy có thể bị ngắt")
     p.add_argument("--approved-by", help="người duyệt cho công việc chạm test_* (mục 7.5)")
     p.add_argument("--env", action="append", default=[], help="biến TTALLOC_*=giá trị truyền cho công việc")
@@ -322,7 +327,7 @@ def main() -> None:
     a = ap.parse_args()
 
     if a.cmd == "search":
-        rows = search(a.max_dph, a.interruptible, a.limit, a.gpu, a.min_vram_gb)
+        rows = search(a.max_dph, a.interruptible, a.limit, a.gpu, a.min_vram_gb, a.disk)
         print(
             f"{'offer':>10} {'$/h':>6} {'vram':>4} {'rel':>5} {'bw':>5} {'cuda':>5} "
             f"{'cpu':>4} {'ram':>4} {'net':>5}  nơi"
