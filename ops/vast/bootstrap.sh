@@ -28,6 +28,8 @@ LOG=/root/job.log
 SYNC_PATHS="data/logs data/questions data/estimators data/tables runs docs/test-log.md"
 if [ "$JOB" = pairwise_pilot ]; then
   SYNC_PATHS="runs/pairwise_pilot"
+elif [ "$JOB" = p3_independent_log ]; then
+  SYNC_PATHS="data/logs/qwen3_1_7b/test_clean data/questions/test_clean.jsonl"
 fi
 export PYTHONUNBUFFERED=1 HF_HUB_ENABLE_HF_TRANSFER=0
 uses_p2_checkpoint() { [[ "$JOB" = p2_log || "$JOB" = p2_extend_train ]]; }
@@ -71,6 +73,12 @@ if uses_p2_checkpoint; then
 elif [ "$JOB" = pairwise_pilot ]; then
   if ! hf pull data/pairwise_pilot runs/pairwise_pilot; then
     status failed "khôi phục đầu vào pilot lỗi"
+    put_log
+    exit 1
+  fi
+elif [ "$JOB" = p3_independent_log ]; then
+  if ! hf pull $SYNC_PATHS; then
+    status failed "khôi phục dữ liệu test_clean lỗi"
     put_log
     exit 1
   fi

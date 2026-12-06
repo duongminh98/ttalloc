@@ -1,0 +1,6 @@
+extends: ../locked/p3_branch_priority_six_rollout_five_seeds.yaml
+name: p3_branch_priority_independent
+locked: null
+splits: [test_clean]
+sim:
+  required_seeds: [0, 1, 2, 3, 4, 5, 6, 7]

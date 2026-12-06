@@ -41,8 +41,11 @@ def api(method: str, path: str) -> Any:
 
 
 def bounded_sync(timeout: float) -> bool:
+    paths = ["data/logs", "runs", "docs/test-log.md"]
+    if os.environ.get("TTALLOC_JOB") == "p3_independent_log":
+        paths = ["data/logs/qwen3_1_7b/test_clean", "data/questions/test_clean.jsonl"]
     try:
-        p = subprocess.run([sys.executable, "ops/hf_sync.py", "push", "data/logs", "runs", "docs/test-log.md"],
+        p = subprocess.run([sys.executable, "ops/hf_sync.py", "push", *paths],
                            timeout=timeout, check=False)
         return p.returncode == 0
     except subprocess.TimeoutExpired:

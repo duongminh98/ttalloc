@@ -1,5 +1,7 @@
 # Tiến độ
 
+**06/12/2026 — Chuẩn bị đối chiếu bộ ước lượng sáu lượt trên tập độc lập.** Đã xác minh 63 câu toán thuộc AIME 2026 và HMMT tháng 2/2026, không trùng ID với các tập đã dùng. Chọn trước quỹ 40% làm phép xác nhận chính, giữ checkpoint mô hình và tham số của lượt P3 bổ sung. Kho riêng chưa có log của tập này. Đã chuẩn bị công việc ghi 504 lượt và kiểm tra đầy đủ trước khi chấm. [Thiết kế đánh giá](doi-chieu-p3-tren-tap-doc-lap.md)
+
 **06/12/2026 — Chấm bổ sung P3 với bộ ước lượng dùng nhãn sáu lượt.** Chấm đủ 560 câu, năm lượt giải đã ghi và sáu mức quỹ. Thay đổi độ chính xác so với DEER lần lượt là −1,34, +0,56, +0,31, +0,05, 0,00 và 0,00 điểm phần trăm. Quỹ 40% có khoảng ghép cặp hiệu chỉnh nằm trên 0. Đã đối chiếu 672.000 kết quả của DEER với P3 ban đầu và kiểm tra tất cả các lô đều trong quỹ. Đây là đánh giá bổ sung trên tập kiểm tra đã sử dụng. [Báo cáo kết quả](ket-qua-p3-bo-uoc-luong-sau-luot.md)
 
 **05/12/2026 — Chấm đủ sáu mức quỹ cho nhãn một lượt và sáu lượt.** Thêm 5.600 lượt xác thực ghép cặp. Chênh lệch quan sát nằm trong −0,01 đến +0,06 điểm phần trăm. Ở quỹ 70% và 100%, các bản trùng từng câu và token với DEER. [Bảng sáu mức](du-doan-sua-dap-an-sau-mot-doan.md#mở-rộng-so-sánh-nhãn-một-lượt-và-sáu-lượt-lên-đủ-sáu-mức-quỹ)
