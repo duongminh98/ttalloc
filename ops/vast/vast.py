@@ -179,7 +179,9 @@ def job_env(job: str, approved_by: str | None, self_destroy: bool, extra: list[s
     return env
 
 
-def create_body(job: str, env: dict[str, str], disk: int, price: float | None) -> dict[str, Any]:
+def create_body(
+    job: str, env: dict[str, str], disk: int, price: float | None, *, entrypoint: bool = False,
+) -> dict[str, Any]:
     body: dict[str, Any] = {
         "client_id": "me",
         "image": IMAGE,
@@ -189,6 +191,8 @@ def create_body(job: str, env: dict[str, str], disk: int, price: float | None) -
         "onstart": ONSTART,
         "runtype": "ssh",
     }
+    if entrypoint:
+        body.update(runtype="args", onstart="/bin/bash", args=["-lc", ONSTART + "\nwait\n"])
     if price is not None:
         body["price"] = price  # giá đặt cho máy có thể bị ngắt (bid)
     return body
@@ -310,6 +314,7 @@ def main() -> None:
     p.add_argument("--approved-by", help="người duyệt cho công việc chạm test_* (mục 7.5)")
     p.add_argument("--env", action="append", default=[], help="biến TTALLOC_*=giá trị truyền cho công việc")
     p.add_argument("--self-destroy", action="store_true", help="máy tự xóa khi xong (gửi VAST_API_KEY lên máy)")
+    p.add_argument("--entrypoint", action="store_true", help="chạy job trực tiếp trong image, bỏ bước cài SSH")
     p.add_argument("--yes", action="store_true", help="bỏ hỏi xác nhận (chỉ dùng khi người dùng đã đồng ý thuê)")
     sub.add_parser("status")
     p = sub.add_parser("logs")
@@ -344,7 +349,7 @@ def main() -> None:
             print("không có máy khớp; nới --max-dph hoặc thử --interruptible")
     elif a.cmd == "create":
         env = job_env(a.job, a.approved_by, a.self_destroy, a.env)
-        body = create_body(a.job, env, a.disk, a.price)
+        body = create_body(a.job, env, a.disk, a.price, entrypoint=a.entrypoint)
         shown = {k: ("***" if k in ("HF_TOKEN", "VAST_API_KEY") else v) for k, v in env.items()}
         print(
             json.dumps({"offer": a.offer, "image": IMAGE, "disk": a.disk, "env": shown}, indent=2, ensure_ascii=False)

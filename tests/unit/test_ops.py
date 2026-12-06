@@ -175,6 +175,13 @@ def test_vast_search_filters_prices_for_requested_disk(monkeypatch: pytest.Monke
     assert vast.search(0.22, interruptible=False, limit=5, disk_gb=80) == [{"id": 2, "dph_total": 0.20}]
 
 
+def test_vast_entrypoint_keeps_container_alive_for_guard() -> None:
+    vast = _load("ops/vast/vast.py")
+    body = vast.create_body("p3_independent_log", {}, 60, None, entrypoint=True)
+    assert body["runtype"] == "args" and body["onstart"] == "/bin/bash"
+    assert body["args"] == ["-lc", vast.ONSTART + "\nwait\n"]
+
+
 def test_vast_instances_pages_v1(monkeypatch: pytest.MonkeyPatch) -> None:
     vast = _load("ops/vast/vast.py")
     pages = {"?limit=25": ([{"id": 1}], "t+1"), "?limit=25&after_token=t%2B1": ([{"id": 2}], None)}
