@@ -171,7 +171,7 @@ class SimEnv:
         b_max = self.b_max_for(m.policy, params)
         if m.policy == "deer":
             lam = float(params.get("lambda", self.cfg.deer.lambda_))
-            pol: Policy = DeerPolicy(
+            deer = DeerPolicy(
                 lam=lam,
                 conf_mode=self.conf_mode,  # type: ignore[arg-type]
                 require_think_end=self.require_think_end,
@@ -181,6 +181,16 @@ class SimEnv:
                 min_segment=self.cfg.guard.min_segment,
                 allowance=allowance,
             )
+            pol: Policy = deer
+            if m.rho_provider == "branch_priority":
+                from ttalloc.policies.branch_priority import BranchPriorityDeer, load_branch_ranker
+
+                ranker = load_branch_ranker(
+                    Path(params["branch_model_dir"]),
+                    Path(params["branch_calibration"]),
+                    tuple(sorted(params["branch_sha256"].items())),
+                )
+                pol = BranchPriorityDeer(**vars(deer), ranker=ranker, hard_cap=b_max)
             return pol, None, b_max
         if m.policy == "price_adaptive":
             mu_min = params.get("mu_min", self.cfg.policy.mu_min)

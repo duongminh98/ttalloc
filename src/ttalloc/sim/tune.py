@@ -38,6 +38,9 @@ def calibrate_b2(env: SimEnv, m: MethodCfg, draws: list[Draw]) -> Calibration:
     thử thêm một lưới đều trên [B/N, c_hi] rồi chia đôi trên đoạn đầu tiên vượt mục tiêu (ADR-011). Không điểm nào
     đạt thì dùng c có tỉ lệ chi tiêu cao nhất và đánh dấu budget_underused.
     """
+    if m.rho_provider == "branch_priority":
+        # Compare the ranker with DEER under the same per-question allowance.
+        m = m.model_copy(update={"rho_provider": None})
     lo = float(np.mean([d.budget / len(d.keys) for d in draws]))
     hi = float(env.c_hi())
     r_hi = spend_ratio(env, m, draws, int(hi))

@@ -230,3 +230,9 @@ Mỗi chỗ lệch đặc tả, mâu thuẫn hoặc chỗ chưa rõ được ghi
 - Bỏ toàn bộ ô thăm dò `easy100` ở mức 20% cho cả ba phương pháp và lưu số token thiếu của từng lần rút. Giữ nguyên các giới hạn của Runner. Họ so sánh quyết định G1 vẫn là bốn mức 20%, 30%, 40% và 50% trên toàn bộ `val`. Lô phụ chỉ dùng để phân tích.
 - Với lô tái lấy mẫu, ghép theo lần rút, câu, seed và ngân sách, rồi lấy trung bình chênh lệch theo câu để bootstrap theo A12. Bảng độ chính xác mô tả trung bình theo lượt rút, nên ở lô phụ hai cách tổng hợp có thể cho chênh lệch khác nhau khi tần suất xuất hiện của mỗi câu khác nhau.
 - Log Qwen3 đã ghi giữ mã `4c7298df1c40` cho đúng hành vi sinh đã dùng. Mã của cấu hình khác xét cả họ mô hình, chế độ thinking và dấu kết thúc. Khi đọc log đã ghi, bỏ giá trị độ tự tin cục bộ ở vị trí chưa đủ một cửa sổ. Việc này áp dụng định nghĩa A5 cho huấn luyện, mô phỏng và chạy thật mà giữ nguyên tệp nguồn. Snapshot gồm manifest, metadata và nội dung các phần dữ liệu.
+
+## ADR-025: Đánh giá bổ sung bộ ước lượng từ sáu lượt trên cùng tập P3
+
+- Bối cảnh. Người dùng yêu cầu chấm lại P3 với bản học từ trung bình sáu lượt trên mỗi tiền tố. Tập kiểm tra của P3 đã dùng trong đánh giá ban đầu.
+- Quyết định. Khóa một cấu hình riêng cho bản kết hợp với DEER. Cấu hình ghi SHA-256 của ba bộ dự đoán và hệ số hiệu chỉnh. Giữ 560 câu, năm seed đã ghi, 200 lượt rút và đủ sáu mức quỹ. DEER và bản kết hợp dùng cùng hạn mức mỗi câu, hiệu chỉnh bằng quy trình DEER gốc. Điểm mới chỉ xếp hạng các yêu cầu tiếp tục khi quỹ còn lại không đủ.
+- Diễn giải. Lần chạy phục vụ đối chiếu ghép cặp với lần P3 trước. Bằng chứng này dùng lại tập kiểm tra. Các kết quả và cấu hình khóa của P3 ban đầu vẫn được báo riêng. Việc xác nhận lợi thế cần dữ liệu đánh giá độc lập.

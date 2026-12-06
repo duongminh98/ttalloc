@@ -51,3 +51,5 @@ Mỗi lần chạy bất kỳ lệnh nào trên `test_*`, hoặc khóa một c�
 | 2026-12-04T12:54:53+00:00 | eval-test e4_on_stop_vote_qwen3_1_7b_five_seeds | test_main | 6d43a2c0ee9c | Dương Tuấn Minh | runs/20261204-125250_eval-test-e4_on_stop_vote_qwen3_1_7b_five_seeds_6d43a2c0ee9c |
 | 2026-12-04T12:56:56+00:00 | eval-test e4_one_horizon_qwen3_1_7b_five_seeds | test_main | cbebc4e22f17 | Dương Tuấn Minh | runs/20261204-125503_eval-test-e4_one_horizon_qwen3_1_7b_five_seeds_cbebc4e22f17 |
 | 2026-12-04T12:58:43+00:00 | eval-test e4_uncalibrated_qwen3_1_7b_five_seeds | test_main | fc9ea56daafe | Dương Tuấn Minh | runs/20261204-125723_eval-test-e4_uncalibrated_qwen3_1_7b_five_seeds_fc9ea56daafe |
+| 2026-12-06T09:16:47+00:00 | lock p3_branch_priority_six_rollout_five_seeds | test_main | 9af4611fc162 | — | configs/locked/p3_branch_priority_six_rollout_five_seeds.yaml |
+| 2026-12-06T09:21:38+00:00 | eval-test p3_branch_priority_six_rollout_five_seeds | test_main | 9af4611fc162 | Dương Tuấn Minh | runs/20261206-091653_eval-test-p3_branch_priority_six_rollout_five_seeds_9af4611fc162 |

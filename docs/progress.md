@@ -1,5 +1,7 @@
 # Tiến độ
 
+**06/12/2026 — Chấm bổ sung P3 với bộ ước lượng dùng nhãn sáu lượt.** Chấm đủ 560 câu, năm lượt giải đã ghi và sáu mức quỹ. Thay đổi độ chính xác so với DEER lần lượt là −1,34, +0,56, +0,31, +0,05, 0,00 và 0,00 điểm phần trăm. Quỹ 40% có khoảng ghép cặp hiệu chỉnh nằm trên 0. Đã đối chiếu 672.000 kết quả của DEER với P3 ban đầu và kiểm tra tất cả các lô đều trong quỹ. Đây là đánh giá bổ sung trên tập kiểm tra đã sử dụng. [Báo cáo kết quả](ket-qua-p3-bo-uoc-luong-sau-luot.md)
+
 **05/12/2026 — Chấm đủ sáu mức quỹ cho nhãn một lượt và sáu lượt.** Thêm 5.600 lượt xác thực ghép cặp. Chênh lệch quan sát nằm trong −0,01 đến +0,06 điểm phần trăm. Ở quỹ 70% và 100%, các bản trùng từng câu và token với DEER. [Bảng sáu mức](du-doan-sua-dap-an-sau-mot-doan.md#mở-rộng-so-sánh-nhãn-một-lượt-và-sáu-lượt-lên-đủ-sáu-mức-quỹ)
 
 **05/12/2026 — So sánh nhãn một lượt và sáu lượt trên cùng tiền tố.** Huấn luyện cùng một dạng hiệu chỉnh trên 32 cặp, sau đó chấm 2.800 lượt xác thực mới. Bản sáu lượt hơn trung bình các bản một lượt 0,06 điểm ở quỹ 20% và 0,04 điểm ở quỹ 30%; cả hai khoảng hiệu chỉnh chứa 0. [Kết quả](du-doan-sua-dap-an-sau-mot-doan.md#so-sánh-huấn-luyện-bằng-một-lượt-và-sáu-lượt)
