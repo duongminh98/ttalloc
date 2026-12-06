@@ -14,6 +14,7 @@
 3. Chạy `uv run ruff check`, `uv run mypy src`, `uv run pytest`. Task có test GPU thì chạy `pytest -m gpu` trên máy GPU (xem `ops/RUNBOOK.md`).
 4. Tự review theo checklist ở PLAN mục 8.2.
 5. Commit với thông điệp `[P<k>.T<n>] <mô tả ngắn>`, rồi cập nhật `docs/progress.md`.
+6. Sau khi kiểm tra và commit xong thay đổi mã hoặc tài liệu, đẩy các commit của công việc lên `main` của `duongminh98/ttalloc` trên GitHub và xác minh nhánh từ xa đã nhận commit. Tích hợp các thay đổi mới nhất trên `main` trước khi đẩy và giữ nguyên lịch sử từ xa.
 
 ## Điểm phải dừng chờ con người (PLAN mục 0.4)
 
