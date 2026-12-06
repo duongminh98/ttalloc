@@ -56,7 +56,7 @@ install() {
   python3 -m pip install -q -e . "${test_deps[@]}"
 }
 
-python3 -m pip install -q "huggingface_hub>=0.25" || exit 1
+python3 -c 'import huggingface_hub' 2>/dev/null || python3 -m pip install -q "huggingface_hub>=0.25" || exit 1
 status starting "cài gói"
 nvidia-smi || true
 install || { status failed "cài ttalloc lỗi"; put_log; exit 1; }

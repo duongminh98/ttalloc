@@ -78,13 +78,28 @@ PY
 }
 trap cleanup_failed_start ERR
 cd /root
-python3 -m pip install -q "huggingface_hub>=0.25" > /root/onstart.log 2>&1
-python3 - >> /root/onstart.log 2>&1 <<'EOF'
-import os, tarfile
-from huggingface_hub import hf_hub_download
-p = hf_hub_download(os.environ["TTALLOC_HF_REPO"], "code/ttalloc-src.tar.gz", repo_type="dataset",
-                    token=os.environ["HF_TOKEN"], force_download=True)
-tarfile.open(p).extractall("/root/ttalloc", filter="data")
+python3 -u - <<'EOF'
+import os, shutil, tarfile, tempfile, time, urllib.error, urllib.parse, urllib.request
+
+repo = urllib.parse.quote(os.environ["TTALLOC_HF_REPO"], safe="/")
+url = f"https://huggingface.co/datasets/{repo}/resolve/main/code/ttalloc-src.tar.gz"
+request = urllib.request.Request(url)
+request.add_unredirected_header("Authorization", "Bearer " + os.environ["HF_TOKEN"])
+print("Fetching ttalloc source archive")
+for attempt in range(3):
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response, tempfile.TemporaryFile() as archive:
+            shutil.copyfileobj(response, archive)
+            archive.seek(0)
+            with tarfile.open(fileobj=archive, mode="r:gz") as tar:
+                tar.extractall("/root/ttalloc", filter="data")
+        break
+    except (OSError, tarfile.TarError) as exc:
+        print(f"Source fetch attempt {attempt + 1} failed: {type(exc).__name__}")
+        if attempt == 2:
+            raise SystemExit(1) from None
+        time.sleep(5)
+print("Starting ttalloc bootstrap")
 EOF
 cd /root/ttalloc
 sed 's/\r$//' ops/vast/bootstrap.sh > /root/bootstrap.sh
