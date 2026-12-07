@@ -2,7 +2,8 @@ source ops/vast/jobs/common.sh
 need_approval
 
 step "log test_clean x8"
-ttalloc log --exp "$EXP" --split test_clean --seeds 0-7
+# Keep the in-memory portion small so a rental deadline leaves fewer finished traces unsaved.
+ttalloc log --exp "$EXP" --split test_clean --seeds 0-7 --set log.flush_every=16
 step "validate-logs test_clean"
 ttalloc validate-logs --exp "$EXP" --split test_clean
 python3 - <<'PYTHON'
