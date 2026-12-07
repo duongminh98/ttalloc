@@ -1,5 +1,7 @@
 # Tiến độ
 
+**08/12/2026 — Hoàn tất đối chiếu tám seed trên tập toán độc lập.** Đã xác minh 504 lượt giải và chấm đủ sáu mức quỹ. Ở mức chính 40%, bản mới chênh +0,57 điểm phần trăm so với DEER. Phép thử xác nhận lợi thế ở quỹ 40% trên tập toán độc lập này. [Bảng đánh giá](doi-chieu-p3-tren-tap-doc-lap.md)
+
 **07/12/2026 — Cập nhật phạm vi P5.** Bỏ phép thử GPQA-Diamond theo quyết định của người dùng. P5 tập trung vào tập toán độc lập, đối chứng bổ sung và phân tích các lô. Lượt ghi tiếp tám seed trên tập toán vẫn chạy theo trần đã duyệt. [Kế hoạch P5](Ke-hoach-thuc-hien-de-tai.md#p5-mở-rộng)
 
 **07/12/2026 — Khởi chạy lượt ghi tiếp đủ tám seed.** Người dùng duyệt tối đa 10 giờ và 2,60 USD phát sinh, gồm biên dừng 0,25 USD. Máy `64557282` không khởi động được container do lỗi gắn GPU và đã thu hồi. Máy thay thế `64557711`, offer `62968197`, dùng ổ 60 GB và giá 0,20333 USD/giờ. Máy đã vào bước cài gói để khôi phục checkpoint 192 lượt. Hai lần khởi động dùng chung trần đã duyệt. Cloud kiểm tra mỗi 300 giây và chấm trên CPU sau khi xác minh đủ 504 lượt.

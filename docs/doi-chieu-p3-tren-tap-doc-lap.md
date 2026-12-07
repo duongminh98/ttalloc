@@ -44,3 +44,25 @@ Chạy lại trên CPU với cùng snapshot và cấu hình mất 82,4 giây. C�
 - Cấu hình khóa `80bf27b89138`. [Tệp cấu hình](../configs/locked/p3_branch_priority_independent_2_seeds.yaml)
 - Bản dữ liệu nguồn `6409bda978892e63af0216d0fe34f589ec00a72f`. Snapshot log hai seed có SHA-256 `afdd43245765de620c3b41f1f8413d585e5cad37877a36d80b09a084d21db7d2`.
 - Kết quả từng câu trong `runs/20261207-095018_eval-test-p3_branch_priority_independent_2_seeds_80bf27b89138/`. Bảng tổng hợp, khoảng ghép cặp và thông tin chọn seed trong `runs/p3-independent-20261206/`.
+
+## Kết quả đầy đủ với tám seed
+
+Đã xác minh đủ 504 lượt giải và 40.653 điểm ghi. Hai phương pháp dùng cùng 63 câu với đủ tám seed, 200 lần rút ghép cặp tại mỗi mức và cùng hạn mức mỗi câu. Tất cả các lô đều nằm trong quỹ.
+
+| Quỹ | Độ chính xác DEER | Độ chính xác bản mới | Chênh lệch (điểm %) | Token DEER | Token bản mới |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 20% | 14,20% | 14,91% | +0,71 | 212.947 | 212.974 |
+| 30% | 18,98% | 19,21% | +0,24 | 319.529 | 319.552 |
+| 40% | 22,68% | 23,25% | +0,57 | 426.103 | 426.136 |
+| 50% | 24,39% | 24,37% | −0,02 | 532.686 | 532.720 |
+| 70% | 26,01% | 26,08% | +0,07 | 733.365 | 733.348 |
+| 100% | 26,26% | 26,26% | 0,00 | 773.887 | 773.887 |
+
+Lượng token là trung bình mỗi lô, làm tròn đến đơn vị.
+Ở mức chính 40%, chênh lệch là +0,57 điểm phần trăm. Khoảng ghép cặp 95% từ +0,10 đến +1,20 điểm phần trăm. Phép thử xác nhận lợi thế ở quỹ 40% trên tập toán độc lập này.
+
+Đã thu hồi máy GPU. Chi phí Vast phát sinh cho lượt ghi tiếp là 1,7663 USD.
+
+- Cấu hình khóa `b27bf870b3a3`. [Tệp cấu hình](../configs/locked/p3_branch_priority_independent.yaml)
+- Thư mục kết quả từng câu `/workspace/ttalloc/runs/20261207-190619_eval-test-p3_branch_priority_independent_b27bf870b3a3`.
+- Phiên bản kho dữ liệu nguồn `f30db651c50ce83f3a79db0ff9e18b01a34603d4`. Mã băm snapshot dữ liệu `2c856b860dc122bf15d5d979546d2619d86c64f1cae9272cb0582f2c656a5bc8`.
