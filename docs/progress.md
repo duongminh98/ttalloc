@@ -1,5 +1,7 @@
 # Tiến độ
 
+**07/12/2026 — Khởi chạy lượt ghi tiếp đủ tám seed.** Người dùng duyệt tối đa 10 giờ và 2,60 USD phát sinh, gồm biên dừng 0,25 USD. Máy `64557282` không khởi động được container do lỗi gắn GPU và đã thu hồi. Máy thay thế `64557711`, offer `62968197`, dùng ổ 60 GB và giá 0,20333 USD/giờ. Máy đã vào bước cài gói để khôi phục checkpoint 192 lượt. Hai lần khởi động dùng chung trần đã duyệt. Cloud kiểm tra mỗi 300 giây và chấm trên CPU sau khi xác minh đủ 504 lượt.
+
 **07/12/2026 — Chuẩn bị ghi tiếp đủ tám seed trên tập toán độc lập.** Đã kiểm tra checkpoint nguồn gồm 192 lượt giải và 15.142 điểm ghi hợp lệ, còn thiếu 312 lượt. Mỗi lượt đã lưu dùng trung bình 16.453 token suy luận. Lượt ghi tiếp lưu từng phần 16 chuỗi để giảm số chuỗi đã xong còn nằm trong bộ nhớ khi dừng máy. Mã tương thích của log vẫn là `4c7298df1c40`. Giữ cấu hình chấm đã khóa `b27bf870b3a3`, đủ sáu mức quỹ. Ước tính ghi tiếp 6–8 giờ GPU. Đang chờ duyệt trần thuê mới. [Thiết kế đánh giá](doi-chieu-p3-tren-tap-doc-lap.md)
 
 **07/12/2026 — Chấm rút gọn trên tập toán độc lập.** Khi GPU dừng, kho riêng có 192 lượt giải. Người dùng duyệt dùng hai seed đầy đủ trên toàn bộ 63 câu. Đã xác minh 126 lượt, 10.058 điểm ghi, rồi chấm cả sáu mức quỹ bằng CPU. Ở mức chính 40%, bản mới đạt 22,48%, DEER đạt 21,22% và khoảng chênh lệch 95% từ −0,09 đến +3,12 điểm phần trăm. Phép thử chưa xác nhận được lợi thế. Không còn máy thuê. Tổng chi phí ghi dữ liệu đã xác nhận là 1,08 USD. [Báo cáo đánh giá](doi-chieu-p3-tren-tap-doc-lap.md)
