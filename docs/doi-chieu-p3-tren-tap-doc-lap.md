@@ -13,3 +13,32 @@ Tập độc lập có 63 câu. Tám lượt giải cho mỗi câu giúp đo bi�
 Ước tính trước khi chấm từ độ phân tán chênh lệch theo câu ở quỹ 40% trên P3. Với giả định mức tăng và độ phân tán giữ nguyên, khoảng 95% ở 63 câu có nửa độ rộng xấp xỉ 0,68 điểm phần trăm. Xác suất phát hiện mức tăng 0,31 điểm phần trăm bằng phép kiểm hai phía xấp xỉ 15% theo xấp xỉ chuẩn. Đây là dự báo từ P3, còn tập độc lập có thể có mức tăng và độ phân tán khác.
 
 [Cấu hình đề xuất](../configs/experiments/p3_branch_priority_independent.yaml) · [Kết quả P3 làm mốc](ket-qua-p3-bo-uoc-luong-sau-luot.md)
+
+## Phạm vi chấm thực tế
+
+Khi hết thời gian ghi, kho riêng đã lưu 192 lượt giải. Hai seed 0 và 1 có đủ mỗi seed 63 câu. Seed 2 có 62 câu và seed 3 có 4 câu. Người dùng duyệt chấm rút gọn với hai seed đầy đủ. Việc chọn seed dựa trên độ bao phủ của danh sách câu đã khóa trước khi chấm. Giữ nguyên 63 câu, sáu mức quỹ, 200 lần rút ghép cặp mỗi mức, tham số hai phương pháp và phép kiểm chính 40%.
+
+Đã xác minh đủ 126 lượt giải và 10.058 điểm ghi. Độ dài suy luận trung bình là 16.645 token mỗi lượt. Bốn lượt chạm độ dài ghi tối đa 32.768 token. [Cấu hình khóa hai seed](../configs/locked/p3_branch_priority_independent_2_seeds.yaml)
+
+## Kết quả
+
+| Quỹ (% của Full) | Độ chính xác DEER | Độ chính xác bản mới | Chênh lệch bản mới − DEER (điểm %) | Token DEER | Token bản mới |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 20% | 12,67% | 15,03% | +2,36 | 209.693 | 209.677 |
+| 30% | 17,33% | 17,90% | +0,58 | 314.644 | 314.659 |
+| **40%** | **21,22%** | **22,48%** | **+1,25** | **419.589** | **419.600** |
+| 50% | 24,33% | 24,54% | +0,21 | 524.524 | 524.506 |
+| 70% | 25,94% | 25,95% | +0,02 | 722.689 | 722.665 |
+| 100% | 26,13% | 26,13% | 0,00 | 738.568 | 738.568 |
+
+Token là trung bình mỗi lô 63 câu, làm tròn đến đơn vị. Chênh lệch độ chính xác được tính trước khi làm tròn. Hai phương pháp dùng chung hạn mức mỗi câu ở mỗi mức quỹ và chênh dưới 25 token trung bình mỗi lô. Tất cả 2.400 lô nằm trong hạn mức. Đã đối chiếu khóa câu hỏi, seed, lần rút và quỹ của 75.600 cặp đầu ra. Ở quỹ 100%, hai phương pháp khớp ở mọi trường ghi lại trên 12.600 cặp.
+
+Ở mức chính 40%, bản mới đạt 22,48% so với 21,22% của DEER. Mức tăng +1,25 điểm phần trăm tương đương 0,79 câu đúng thêm mỗi lô. Khoảng bootstrap ghép cặp 95% theo câu hỏi chạy từ −0,09 đến +3,12 điểm phần trăm. Phép thử rút gọn chưa xác nhận được lợi thế vì khoảng chênh lệch chứa 0. Hướng chênh lệch quan sát ở quỹ 40% giống lần P3 trước.
+
+Mức 20% có chênh lệch quan sát lớn nhất (+2,36 điểm phần trăm), với khoảng 95% theo từng mức từ −0,68 đến +5,75 điểm phần trăm. Đây là kết quả thăm dò. Tập độc lập có 63 câu và hai seed, nên kết luận thống kê còn nhạy với kết quả của một vài câu.
+
+## Tệp tái lập
+
+- Cấu hình khóa `80bf27b89138`. [Tệp cấu hình](../configs/locked/p3_branch_priority_independent_2_seeds.yaml)
+- Bản dữ liệu nguồn `6409bda978892e63af0216d0fe34f589ec00a72f`. Snapshot log hai seed có SHA-256 `afdd43245765de620c3b41f1f8413d585e5cad37877a36d80b09a084d21db7d2`.
+- Kết quả từng câu trong `runs/20261207-095018_eval-test-p3_branch_priority_independent_2_seeds_80bf27b89138/`. Bảng tổng hợp, khoảng ghép cặp và thông tin chọn seed trong `runs/p3-independent-20261206/`.

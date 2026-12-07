@@ -54,3 +54,5 @@ Mỗi lần chạy bất kỳ lệnh nào trên `test_*`, hoặc khóa một c�
 | 2026-12-06T09:16:47+00:00 | lock p3_branch_priority_six_rollout_five_seeds | test_main | 9af4611fc162 | — | configs/locked/p3_branch_priority_six_rollout_five_seeds.yaml |
 | 2026-12-06T09:21:38+00:00 | eval-test p3_branch_priority_six_rollout_five_seeds | test_main | 9af4611fc162 | Dương Tuấn Minh | runs/20261206-091653_eval-test-p3_branch_priority_six_rollout_five_seeds_9af4611fc162 |
 | 2026-12-06T09:33:44+00:00 | lock p3_branch_priority_independent | test_clean | b27bf870b3a3 | — | configs/locked/p3_branch_priority_independent.yaml |
+| 2026-12-07T09:50:16+00:00 | lock p3_branch_priority_independent_2_seeds | test_clean | 80bf27b89138 | — | configs/locked/p3_branch_priority_independent_2_seeds.yaml |
+| 2026-12-07T09:51:32+00:00 | eval-test p3_branch_priority_independent_2_seeds | test_clean | 80bf27b89138 | Dương Tuấn Minh | runs/20261207-095018_eval-test-p3_branch_priority_independent_2_seeds_80bf27b89138 |
