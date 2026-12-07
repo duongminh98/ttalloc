@@ -325,11 +325,10 @@ class Question:
 | `val` | AMC 2023 (`math-ai/amc23`): 40 câu; MATH tập train, tách riêng khỏi `train`: 360 câu | 400 | 8 | Chỉnh tham số, cổng G1 |
 | `test_main` | MATH-500 (`HuggingFaceH4/MATH-500`); AIME 2024 (`HuggingFaceH4/aime_2024`); AIME 2025 (`MathArena/aime_2025`) | 560 | 8 | Kết quả chính |
 | `test_clean` | AIME 2026 và HMMT 02/2026 của MathArena | 63 | 8 | Phần mở rộng; 30 + 33 câu theo ADR-004 |
-| `test_ood` | GPQA-Diamond (`Idavidrein/gpqa`, cấu hình `gpqa_diamond`) | 198 | 8 | Ngoài miền |
 
 - `train` và `val` được lấy mẫu phân tầng theo độ khó, với seed cố định trong `configs/splits.yaml`.
 - Khử trùng lặp giữa `train`, `val` và mọi tập kiểm tra: chuẩn hóa văn bản (chữ thường, bỏ khoảng trắng thừa và ký hiệu LaTeX trình bày), so khớp chính xác, rồi so khớp 13-gram. Câu trùng bị loại khỏi `train` và `val`.
-- Với GPQA, thứ tự các lựa chọn được xáo bằng seed cố định theo `qid` (giống nhau cho mọi seed sinh); `gold` là chữ cái của đáp án đúng sau khi xáo.
+- Danh sách `test_ood` (GPQA-Diamond) đã khóa ở P0 được lưu để tái lập lịch sử chia tập. Tập này nằm ngoài phạm vi đánh giá hiện hành theo ADR-026.
 
 ### 4.2. Bảng `traces`
 
@@ -726,7 +725,7 @@ Công việc chia thành bảy phase, P0 đến P6, cùng cách chia với [kế
 | P2. Thăm dò | Bộ ước lượng, bộ điều khiển, mô phỏng, các phương pháp cần cho G1 | P2.T1–T20 | Có quyết định ở cổng G1 |
 | P3. Mô phỏng đầy đủ | Các phương pháp còn lại, biến thể ablation, chỉnh tham số, khóa cấu hình, E1–E4 | P3.T1–T6 | Có quyết định ở cổng G2 |
 | P4. Chạy thật | Runner trên vLLM, lưới E5 | P4.T1–T5 | Có quyết định ở cổng G3 |
-| P5. Mở rộng | Model thứ hai, tập sạch, tập ngoài miền, thành phần và kích thước lô (E6) | P5.T1–T2 | Mọi phần được giao của E6 có kết quả |
+| P5. Mở rộng | Đối chứng bổ sung, tập toán độc lập, thành phần và kích thước lô, model thứ hai nếu được chọn (E6) | P5.T1–T2 | Mọi phần được giao của E6 có kết quả |
 | P6. Hoàn thiện | Tái lập toàn bộ bảng và hình, đóng gói | P6.T1 | Gói tái lập sinh lại đúng mọi bảng và hình |
 
 ### P0. Nền tảng
@@ -1078,7 +1077,7 @@ Công việc chia thành bảy phase, P0 đến P6, cùng cách chia với [kế
 
 ### P5. Mở rộng
 
-**Mục tiêu:** bổ sung các phương pháp so sánh để sau vào E2 và E3; E6: tập sạch, tập ngoài miền, thành phần và kích thước lô, và model thứ hai nếu con người chọn làm.
+**Mục tiêu:** bổ sung các phương pháp so sánh vào E2 và E3. E6 đánh giá trên tập toán độc lập, các thành phần và kích thước lô, và model thứ hai nếu con người chọn làm.
 
 **Điều kiện bắt đầu:** con người đã quyết định sau cổng G3 và chỉ rõ những phần của phase này được làm. Riêng P5.T1 có thể bắt đầu ngay sau khi khóa cấu hình ở P3 (P3, bước chạy 3), vì chỉ chạy trong mô phỏng.
 
@@ -1094,7 +1093,7 @@ Công việc chia thành bảy phase, P0 đến P6, cùng cách chia với [kế
 
 **P5.T2. Config thí nghiệm E6 và model thứ hai.**
 - Tệp YAML trong `configs/experiments/` theo mục 7.3:
-  - `test_clean` và `test_ood` với cấu hình đã khóa của từng model;
+  - `test_clean` với cấu hình đã khóa của từng model;
   - thành phần lô (`balanced`, `easy`, `hard`, `u`, `mix`) và kích thước lô $N \in \{32, 128, 500\}$ trên `test_main`;
   - nếu con người chọn làm model thứ hai: tệp `configs/models/<model>.yaml`; E2 với B2, M2, M3 (và các phương pháp đã có ở P5.T1); E4 với tập con ablation do con người chọn.
 - Test: `test_experiment_configs_resolve`: mọi tệp của E1–E6 nạp được và qua kiểm tra hợp lệ.
@@ -1104,7 +1103,7 @@ Công việc chia thành bảy phase, P0 đến P6, cùng cách chia với [kế
 **Bước chạy:**
 
 1. Sau P5.T1 (từng nhóm): `table build` nếu thiếu; `tune` trên `val`; `lock` → **[dừng]** duyệt cấu hình khóa; `eval-test` cho E2 với các phương pháp mới; `report` để có E3 đầy đủ (mục 7.3).
-2. Sau P5a: **[dừng]** duyệt GPU, rồi ghi `test_clean` và `test_ood` × 8 seed nếu chưa có; `validate-logs`; `eval-test` với cấu hình đã khóa.
+2. Dùng lại log `test_clean` × 8 seed từ lượt xác nhận độc lập đã được duyệt. Nếu còn thiếu, **[dừng]** duyệt GPU trước khi ghi tiếp. Chạy `validate-logs` rồi `eval-test` với cấu hình đã khóa.
 3. Sau P5a: `eval-test` cho thành phần lô và kích thước lô trên `test_main` (mô phỏng, cấu hình đã khóa của Qwen3-1.7B).
 4. Nếu con người chọn làm model thứ hai, sau P5a:
    - **[dừng]** duyệt GPU, rồi ghi thử 100 câu `val` × 2 seed và chạy `study answer-mode`, `study probe-noise`. Dùng cùng dạng câu trả lời với model chính nếu tỉ lệ cùng kết quả chấm vẫn đạt ít nhất 98%; nếu không thì **[dừng]**.
@@ -1138,7 +1137,7 @@ Công việc chia thành bảy phase, P0 đến P6, cùng cách chia với [kế
 
 ### 7.1. Thứ tự chạy
 
-Thứ tự chạy nằm trong phần **Bước chạy** của từng phase (mục 6). Mỗi bước ghi rõ điều kiện để bắt đầu; bước có **[dừng]** cần con người xác nhận trước khi chạy tiếp. Các bước ghi dữ liệu nối tiếp nhau như sau: ghi thử ở P1; dữ liệu thăm dò (`train` 500 câu, toàn bộ `val`) ở P2; phần còn lại của `train` và `test_main` ở P3; `test_clean`, `test_ood` và dữ liệu của model thứ hai (nếu làm) ở P5. Logger chạy tiếp từ các khóa đã ghi, nên không phải ghi lại.
+Thứ tự chạy nằm trong phần **Bước chạy** của từng phase (mục 6). Mỗi bước ghi rõ điều kiện để bắt đầu; bước có **[dừng]** cần con người xác nhận trước khi chạy tiếp. Các bước ghi dữ liệu nối tiếp nhau như sau: ghi thử ở P1; dữ liệu thăm dò (`train` 500 câu, toàn bộ `val`) ở P2; phần còn lại của `train` và `test_main` ở P3; P5 dùng lại `test_clean` từ lượt xác nhận độc lập và ghi dữ liệu riêng nếu chọn model thứ hai. Logger chạy tiếp từ các khóa đã ghi, nên không phải ghi lại.
 
 ### 7.2. Các phương pháp
 
@@ -1170,7 +1169,7 @@ Hiện tại chỉ cài B2 (baseline duy nhất), M2 (phương pháp đề xuấ
 | E3 | Phân rã | Hiện tại đọc E2 theo thứ tự B2 → M2 → M3; sau P5.T1 đọc đầy đủ B1 → B2 → M1 → M2 → M3 → O1 | P3, P5 |
 | E4 | Ablation | Chỉ một tầm $H = \{1\text{k}\}$; bỏ từng nhóm đặc trưng; bỏ hiệu chuẩn; bỏ $\mu_{\min}$; bỏ $b_{\max}$; ba cách trả lời khi dừng; logistic regression thay LightGBM; độ nhạy theo $L_{\max}$, $m$, $k$, $b_{\min}$. Các khóa config ở P3.T3 | P3 |
 | E5 | Chạy thật | Qwen3-1.7B × MATH-500 × $\alpha = 0{,}5$ × {B2, M2} × 3 seed: 6 lần. Nếu con người yêu cầu mở rộng: thêm $\alpha \in \{0{,}3;\ 0{,}7\}$ và lô trộn MATH-500 với AIME, tối đa 36 lần. Thời gian báo cáo kèm tên GPU | P4 |
-| E6 | Tổng quát hóa | `test_clean`; `test_ood`; thành phần lô (`balanced`, `easy`, `hard`, `u`, `mix`; P2.T14); $N \in \{32, 128, 500\}$; model thứ hai nếu làm (P5.T2) | P5 |
+| E6 | Tổng quát hóa trên bài toán | `test_clean`; thành phần lô (`balanced`, `easy`, `hard`, `u`, `mix`; P2.T14); $N \in \{32, 128, 500\}$; model thứ hai nếu làm (P5.T2) | P5 |
 
 - $C_{\text{full}}$ của một tập là tổng trên các câu của trung bình qua các seed: `chain_len` cộng chi phí câu trả lời tự nhiên. Nếu chuỗi chạm $L_{\text{log}}$ thì dùng câu trả lời ép buộc tại điểm cuối. Không tính chi phí gợi.
 

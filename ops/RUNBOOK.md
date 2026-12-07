@@ -24,7 +24,7 @@ Cập nhật 17/11/2026, theo ADR-019 và mục 3.3 của `docs/Ke-hoach-thuc-hi
 - Mốc khoảng 10 USD (260.000 đồng) có điều kiện; chuẩn bị 15 USD (390.000–400.000 đồng) có dự phòng. Quy đổi dùng 26.000 đồng/USD để lập kế hoạch, không phải tỷ giá hiện hành. Giá đầu vào dự toán đã gồm 60 GB disk: 0,15 USD/giờ cho ghi có thể bị ngắt; 0,24 USD/giờ cho việc theo yêu cầu. Phải lấy báo giá cụ thể trước mỗi lần thuê.
 - Cài đặt/kiểm GPU khoảng 2 giờ tổng các đợt, baseline + equivalence 6–8 giờ, study 1–2 giờ; ghi P2 khoảng 14 giờ, ghi P3 khoảng 12 giờ, chạy thật P4 khoảng 4–5 giờ. Các mốc ghi giả định 6.300 token/chuỗi, phụ phí token sinh 10%, tốc độ hiệu dụng 800 token/giây và thời gian ghi lại 10%; phải thay bằng số đo pilot chuỗi dài. Không cộng lại 200 chuỗi pilot trong số chuỗi P2.
 - Giữ đầy đủ seed, chuỗi tối đa 32.768 token, 200 lần rút mô phỏng, 50 cấu hình tune mỗi phương pháp và kiểm chứng E5 tối thiểu 6 lần. Học/tune/mô phỏng/E1–E4/bảng hình/cổng chạy trên CPU; destroy GPU trước khi chuyển sang các bước này hoặc chờ phê duyệt.
-- Mở rộng chưa tính tiền: train trên 500, `test_clean`, `test_ood`, model thứ hai, lưới E5 lớn hơn. Nếu learning curve yêu cầu tăng hoặc dự báo chi vượt khoản được duyệt/số dư, dừng và cập nhật dự toán trước khi tiếp tục; không ép tham số để vừa tiền.
+- Mở rộng chưa tính tiền: train trên 500, `test_clean`, model thứ hai, lưới E5 lớn hơn. Nếu learning curve yêu cầu tăng hoặc dự báo chi vượt khoản được duyệt/số dư, dừng và cập nhật dự toán trước khi tiếp tục; không ép tham số để vừa tiền.
 - Cập nhật kế hoạch không cho phép tự thuê máy, vượt cổng hoặc chạy tập kiểm tra. Vẫn thực hiện các điểm `[dừng]` và ghi phê duyệt theo đúng phạm vi.
 
 ## 0. Chuẩn bị một lần trên máy cá nhân
@@ -38,8 +38,7 @@ Cập nhật 17/11/2026, theo ADR-019 và mục 3.3 của `docs/Ke-hoach-thuc-hi
    "Create New Token", được tệp `kaggle.json`. Đặt vào `~/.kaggle/kaggle.json` (Windows: `%USERPROFILE%\.kaggle\`),
    hoặc đặt hai biến môi trường `KAGGLE_USERNAME`, `KAGGLE_KEY`. Không đưa tệp này vào git (đã có trong `.gitignore`).
 3. **Hugging Face:** tạo token quyền **ghi** (Settings → Access Tokens), đặt biến `HF_TOKEN`; đặt
-   `TTALLOC_HF_REPO=<user>/ttalloc-data` (dataset riêng tư, `ops/hf_sync.py` tự tạo nếu chưa có). Với GPQA ở
-   `test_ood`: chấp nhận thêm điều khoản của `Idavidrein/gpqa` trên trang dataset.
+   `TTALLOC_HF_REPO=<user>/ttalloc-data` (dataset riêng tư, `ops/hf_sync.py` tự tạo nếu chưa có).
 4. **Vast.ai:** tài khoản đã có thì kiểm tra API key và số dư; nếu chưa có thì tạo tài khoản và cấu hình `VAST_API_KEY`. Chuẩn bị khoảng 15 USD cho gói tối thiểu, không phải bảo đảm đủ cho toàn bộ phần mở rộng. Nạp tiền không đồng nghĩa đã duyệt một offer cụ thể.
 5. Đặt biến môi trường ở mức **user**, không ghi vào tệp trong repo, không dán vào chat. Trên Windows (PowerShell):
    ```powershell
@@ -69,7 +68,7 @@ qua các khóa đã ghi.
 | 1 | `uv run --group ops python ops/kaggle/push.py p0_smoke` | Máy cá nhân → Kaggle T4 | Đóng gói mã nguồn thành dataset riêng tư `<user>/ttalloc-src`, chạy `ops/kaggle/p0_smoke.py` trên GPU, chờ xong rồi tải `p0_smoke.json` về `ops/kaggle/_build/out-p0_smoke/`. Mất khoảng 15–25 phút, chủ yếu để cài vLLM |
 | 1b | Đọc `p0_smoke.json`; cập nhật ADR-002 trong `docs/decisions.md` | — | Nếu bước `pip_install` hoặc `import_vllm` lỗi do CUDA (driver của Kaggle không hỗ trợ CUDA 13), thử lại với phiên bản khác: đặt biến `TTALLOC_VLLM` trong `ops/kaggle/p0_smoke.py` |
 | 2 | Chốt `engine.dtype` | — | `bfloat16` cho Vast (RTX 3090). T4 không có bf16 nên smoke test dùng `float16`; dữ liệu thật không ghi trên T4. Ghi ADR |
-| 3 | `uv run ttalloc splits build --skip test_ood` (thêm `test_ood` khi đã có `HF_TOKEN`) | Bất kỳ máy nào có mạng | **[dừng]** Con người xem `splits/*.json` (số câu, `dedup_pairs`), xác nhận khóa ID, rồi commit `splits/` |
+| 3 | `uv run ttalloc splits build --skip test_ood` (chỉ khi dựng một bản chia tập mới) | Bất kỳ máy nào có mạng | **[dừng]** Con người xem `splits/*.json` (số câu, `dedup_pairs`), xác nhận khóa ID, rồi commit `splits/` |
 | — | `uv run ttalloc splits verify` | | Chạy ở đầu mọi pipeline; thoát với mã lỗi nếu `splits/` bị sửa |
 
 Đọc `p0_smoke.json`:

@@ -236,3 +236,9 @@ Mỗi chỗ lệch đặc tả, mâu thuẫn hoặc chỗ chưa rõ được ghi
 - Bối cảnh. Người dùng yêu cầu chấm lại P3 với bản học từ trung bình sáu lượt trên mỗi tiền tố. Tập kiểm tra của P3 đã dùng trong đánh giá ban đầu.
 - Quyết định. Khóa một cấu hình riêng cho bản kết hợp với DEER. Cấu hình ghi SHA-256 của ba bộ dự đoán và hệ số hiệu chỉnh. Giữ 560 câu, năm seed đã ghi, 200 lượt rút và đủ sáu mức quỹ. DEER và bản kết hợp dùng cùng hạn mức mỗi câu, hiệu chỉnh bằng quy trình DEER gốc. Điểm mới chỉ xếp hạng các yêu cầu tiếp tục khi quỹ còn lại không đủ.
 - Diễn giải. Lần chạy phục vụ đối chiếu ghép cặp với lần P3 trước. Bằng chứng này dùng lại tập kiểm tra. Các kết quả và cấu hình khóa của P3 ban đầu vẫn được báo riêng. Việc xác nhận lợi thế cần dữ liệu đánh giá độc lập.
+
+## ADR-026: Giới hạn P5 trong phạm vi bài toán
+
+- Ngày 07/12/2026, người dùng quyết định bỏ đánh giá GPQA-Diamond khỏi P5. Dự toán hiện hành không có lượt thuê GPU hay phần phân tích cho tập này.
+- P5 tiếp tục với đối chứng bổ sung, AIME 2026 và HMMT tháng 2/2026, cùng các kích thước và thành phần lô theo kế hoạch. Model thứ hai vẫn là phần được chọn riêng.
+- Giữ danh sách `test_ood` đã khóa, mã băm và hồ sơ P0 để tái lập lịch sử chia tập. Kết quả P5 mô tả tính tổng quát trên bài toán.

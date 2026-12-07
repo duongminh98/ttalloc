@@ -4,7 +4,9 @@
 **MSSV:** 23021937  
 **Đề tài:** Phân bổ thích ứng tài nguyên suy luận cho mô hình suy luận lớn  
 *(Adaptive Test-Time Compute Allocation for Large Reasoning Models)*  
-**Phiên bản:** 2.3 (18/11/2026). Kế hoạch thực hiện tối thiểu, được rà soát lại theo số đo GPU và sau mỗi cổng quyết định (mục 8).
+**Phiên bản:** 2.4 (07/12/2026). Kế hoạch thực hiện tối thiểu, được rà soát lại theo số đo GPU và sau mỗi cổng quyết định (mục 8).
+
+**Thay đổi ở bản 2.4:** P5 tập trung vào tổng quát hóa trên bài toán. Phạm vi gồm tập toán độc lập, đối chứng bổ sung và phân tích các lô câu hỏi. GPQA-Diamond được đưa ra khỏi kế hoạch thực nghiệm theo ADR-026.
 
 **Thay đổi ở bản 2.3:** cập nhật dự toán từ `gpu_check` RTX 3090 đã hoàn tất. Với đơn giá đã thuê 0,234444 USD/giờ gồm 60 GB disk cho mọi đợt, kịch bản cơ sở khoảng 40,62 giờ GPU và 10,28 USD cả phần đã chạy; chuẩn bị 15 USD vẫn là khoản dự phòng có điều kiện. Throughput sinh liền mạch đã đo không được coi là tốc độ logger chuỗi dài. Bảng chi tiết, phần đã chi/còn lại và các kịch bản nằm ở mục 3.3.1; bảng 17/11 dưới đây giữ làm lịch sử, không phải dự toán cập nhật.
 
@@ -38,7 +40,7 @@ Bốn nguyên tắc xuyên suốt:
 | P2. Thăm dò | Dữ liệu thăm dò, bộ ước lượng và bộ mô phỏng phiên bản đầu, đo dư địa | Có quyết định ở cổng **G1** | D3 |
 | P3. Mô phỏng chính | Train 500 câu đã ghi, dữ liệu kiểm tra chính, B2/M2/M3, chỉnh tham số, khóa cấu hình, E1–E4 | Có quyết định ở cổng **G2** | D4 |
 | P4. Chạy thật | Bộ phân bổ trên vLLM, đo chi phí hệ thống (E5) | Có quyết định ở cổng **G3** | D5 |
-| P5. Mở rộng | Các phương pháp so sánh để sau, model thứ hai, tập sạch, tập ngoài miền, thành phần lô (E6) | Các phần được giao của P5 có kết quả | D6 |
+| P5. Mở rộng | Đối chứng bổ sung, tập toán độc lập, thành phần và kích thước lô, model thứ hai nếu được chọn (E6) | Các phần được giao của P5 có kết quả | D6 |
 | P6. Hoàn thiện | Chốt số liệu, viết khóa luận, đóng gói, chuẩn bị bảo vệ | Có bản nộp cuối | D7, D8 |
 
 Một số việc chạy song song với các phase:
@@ -61,7 +63,7 @@ Các ngưỡng dưới đây là đề xuất, cần thống nhất với giản
 | **RQ2.** Với cùng ngân sách $B$, phương pháp có trả lời đúng nhiều câu hơn các cách dừng sớm theo từng câu không? | E2 | Hơn DEER với giới hạn nâng lên (B2) ít nhất 2 điểm phần trăm, với khoảng tin cậy hiệu chỉnh Bonferroni không chứa 0, ở ít nhất một mức ngân sách $\alpha \le 0{,}5$ trên model chính; hoặc tiết kiệm ít nhất 15% token ở cùng độ chính xác |
 | **RQ3.** Phần cải thiện đến từ đâu? | E3, E4 | Hoàn thành các ablation và phân rã B2 → M2 → M3; mỗi kết luận có kiểm định thống kê. Phân rã đầy đủ (mục 7.2) làm khi có các phương pháp để sau |
 | Tính khả thi khi chạy thật | E5 | Đạt cổng G3 (mục 8); thời gian chạy và chi phí phụ được đo và báo cáo |
-| Tính tổng quát (mở rộng, chưa nằm trong ngân sách tối thiểu) | E6 | Khi được giao thêm: báo cáo kết quả trên tập sạch, ngoài miền hoặc model thứ hai, kể cả khi kết quả âm tính |
+| Tính tổng quát (mở rộng, chưa nằm trong ngân sách tối thiểu) | E6 | Khi được giao thêm: báo cáo kết quả trên tập toán độc lập, theo thành phần và kích thước lô hoặc trên model thứ hai nếu được chọn, kể cả khi kết quả âm tính |
 
 Nếu RQ2 cho kết quả âm tính, đề tài vẫn có kết quả hợp lệ khi có phân tích nguyên nhân (mục 8). Khi đó, đóng góp chính chuyển sang bộ dữ liệu ghi lại, bộ mô phỏng, và phân tích điều kiện để quỹ chung mang lại lợi ích.
 
@@ -72,7 +74,7 @@ Khi cần thu hẹp phạm vi, ví dụ vì thiếu GPU, vì một cổng không
 | Mức | Nội dung |
 |---|---|
 | Bắt buộc | Model Qwen3-1,7B (chế độ thinking); MATH-500 và AIME 2024–2025; baseline B2, phương pháp M2 và M3 (mục 7.2); mô phỏng đầy đủ; chạy thật trên một tập con cấu hình; các ablation chính |
-| Nên có | Tập sạch AIME 2026 và HMMT 02/2026; GPQA-Diamond; các thành phần lô; các phương pháp để sau B0, B1, M1, O1 |
+| Nên có | Tập toán độc lập AIME 2026 và HMMT 02/2026; các thành phần và kích thước lô; các phương pháp để sau B0, B1, M1, O1 |
 | Có thể | Các phương pháp để sau B3, B4, B5 và Dynasor-CoT; model thứ hai; chạy bất đồng bộ; chạy lần lượt với điều chỉnh giá; ngân sách khởi đầu theo độ khó dự đoán |
 | Ngoài phạm vi | Huấn luyện lại mô hình suy luận; phục vụ trực tuyến với ràng buộc độ trễ |
 
@@ -177,7 +179,7 @@ Các dòng tiền được làm tròn; tổng lấy từ phép tính chưa làm 
 6. Sau quyết định G2, chạy E5 tối thiểu: MATH-500, ngân sách 50%, B2 và M2, mỗi phương pháp 3 seed. Giữ kiểm chứng thật và đo thời gian theo PLAN dù bảng báo cáo đã được rút gọn.
 7. Trước mỗi lần thuê hoặc thuê lại, lấy tổng tiền đã tiêu cộng chi phí còn lại dự kiến, so với mốc 10/15 USD và số dư. Khi dự kiến vượt khoản đã được duyệt, dừng phần tốn tiền và xin điều chỉnh, không tự thuê tiếp. Destroy máy khi xong; chỉ stop vẫn phát sinh phí ổ đĩa.
 
-**Chưa tính trong phương án này:** tăng train trên 500 câu; ghi `test_clean` (63 câu) và `test_ood` (198 câu); model thứ hai; so nhiều loại GPU; lưới E5 mở rộng. Các baseline phụ hoặc phân tích thêm dùng lại log có thể chỉ tốn CPU, nhưng vẫn cần được giao phạm vi và tuân thủ kỷ luật tập kiểm tra. Không giảm seed, giới hạn chuỗi, tiêu chí cổng hay độ dài dữ liệu chỉ để giữ mốc tiền.
+**Chưa tính trong phương án này:** tăng train trên 500 câu; ghi `test_clean` (63 câu); model thứ hai; so nhiều loại GPU; lưới E5 mở rộng. Các baseline phụ hoặc phân tích thêm dùng lại log có thể chỉ tốn CPU, nhưng vẫn cần được giao phạm vi và tuân thủ kỷ luật tập kiểm tra. Không giảm seed, giới hạn chuỗi, tiêu chí cổng hay độ dài dữ liệu chỉ để giữ mốc tiền.
 
 #### 3.3.1. Dự toán cập nhật sau `gpu_check` ngày 18/11/2026
 
@@ -224,7 +226,7 @@ Phần ghi pilot 200 chuỗi nằm trong 5.200 chuỗi train/val; không cộng 
 
 **Tiền cần chuẩn bị:** so với credit 4,896269 USD được ghi nhận sau `gpu_check`, kịch bản cơ sở còn thiếu khoảng **5,28 USD** để trả đủ 10,18 USD phần việc tương lai; kịch bản logger chậm còn thiếu khoảng **8,89 USD**. Nạp thêm khoảng **10 USD** sẽ đưa tổng tiền đã chuẩn bị từ 5 lên 15 USD và credit tương lai lên khoảng 14,90 USD, phù hợp quỹ dự phòng hiện hành nhưng không bảo đảm đủ kịch bản chuỗi dài/chậm. Đây là dự toán, không phải quyền nạp tiền/thuê máy/chạy tập kiểm tra. Mỗi lần thuê kiểm tra lại offer, số dư và hạn mức còn lại.
 
-**Thời gian toàn kế hoạch:** 40,22 giờ là thời gian GPU thuê còn lại, tương đương 1,68 ngày nếu chạy liên tục. Thực tế phải chia thành các đợt qua các điểm dừng; không coi 1,68 ngày là ngày hoàn thành đề tài. E1–E4, học bộ ước lượng/learning curve, tune, 19 cấu hình ablation, bảng/hình, cổng và tái lập P6 chạy trên CPU cá nhân, chi phí thuê GPU bằng 0 nếu đã destroy máy. Thời gian CPU chưa được benchmark trên dữ liệu thật; thời gian chấm tay 100 mẫu, phê duyệt, review và viết/bảo vệ khóa luận cũng chưa có số đo nên chưa cộng một số giờ tùy ý vào tổng. Sau P2 cần đo một phần lưới CPU để ước tính riêng lịch hoàn tất. P5/model thứ hai/test_clean/test_ood/E5 mở rộng vẫn ngoài dự toán tối thiểu.
+**Thời gian toàn kế hoạch:** 40,22 giờ là thời gian GPU thuê còn lại, tương đương 1,68 ngày nếu chạy liên tục. Thực tế phải chia thành các đợt qua các điểm dừng; không coi 1,68 ngày là ngày hoàn thành đề tài. E1–E4, học bộ ước lượng/learning curve, tune, 19 cấu hình ablation, bảng/hình, cổng và tái lập P6 chạy trên CPU cá nhân, chi phí thuê GPU bằng 0 nếu đã destroy máy. Thời gian CPU chưa được benchmark trên dữ liệu thật; thời gian chấm tay 100 mẫu, phê duyệt, review và viết/bảo vệ khóa luận cũng chưa có số đo nên chưa cộng một số giờ tùy ý vào tổng. Sau P2 cần đo một phần lưới CPU để ước tính riêng lịch hoàn tất. P5/model thứ hai/test_clean/E5 mở rộng vẫn ngoài dự toán tối thiểu.
 
 **Điểm cập nhật kế tiếp:** sau baseline và pilot chuỗi dài, thay độ dài, hệ số token sinh, tốc độ logger, thời gian study và số GB đồng bộ bằng số đo; sau G1 cập nhật learning curve; sau pilot online cập nhật E5. Không cắt seed/độ dài/tiêu chí để ép vừa tiền.
 
@@ -238,7 +240,6 @@ Phần ghi pilot 200 chuỗi nằm trong 5.200 chuỗi train/val; không cộng 
 | `val` | Chỉnh mọi tham số; cổng G1 | AMC 2023 (`math-ai/amc23`): 40 câu; MATH tập train, giữ riêng: 360 câu | 400 | 8 | |
 | `test_main` | Kiểm tra chính | MATH-500 (`HuggingFaceH4/MATH-500`); AIME 2024 (`HuggingFaceH4/aime_2024`) và AIME 2025 (`MathArena/aime_2025`) | 560 | 8 | Cả AIME 2024 và AIME 2025 đều ra đời trước Qwen3 (04/2025), nên có thể đã lọt vào dữ liệu huấn luyện |
 | `test_clean` | Kiểm tra theo thời gian, phần mở rộng | AIME 2026 và HMMT 02/2026 (MathArena) | 63 | 8 | 30 + 33 theo ADR-004; không nằm trong ngân sách tối thiểu |
-| `test_ood` | Kiểm tra ngoài miền | GPQA-Diamond (`Idavidrein/gpqa`, cần chấp nhận điều khoản) | 198 | 8 | Trắc nghiệm khoa học; bộ ước lượng chỉ học trên toán |
 
 ### 4.2. Quy tắc quản lý dữ liệu
 
@@ -246,7 +247,7 @@ Phần ghi pilot 200 chuỗi nằm trong 5.200 chuỗi train/val; không cộng 
 - Khử trùng lặp giữa tập huấn luyện, validation và mọi tập kiểm tra: chuẩn hóa văn bản rồi so khớp chính xác, cộng thêm so khớp 13-gram.
 - Dữ liệu thăm dò ở P2 là tập con của dữ liệu đầy đủ, nên không phải ghi lại ở P3.
 - Thành phần lô được dựng từ các câu có mức độ khó của MATH: cân bằng, chủ yếu dễ, chủ yếu khó và hình chữ U. Có thêm một lô trộn MATH-500 với AIME. Tỉ lệ cụ thể ở [P2.T14 của kế hoạch implement](Ke-hoach-implement.md#L955).
-- Đáp án trắc nghiệm của GPQA được chấm bằng trích xuất chữ cái, không dùng math-verify. Thứ tự các lựa chọn được xáo cố định theo từng câu.
+- Danh sách `test_ood` đã khóa được lưu cùng các tệp chia tập lịch sử. [Quyết định phạm vi](decisions.md#adr-026-giới-hạn-p5-trong-phạm-vi-bài-toán)
 
 ### 4.3. Cấu hình sinh
 
@@ -358,7 +359,7 @@ Toàn bộ đặc tả mã nguồn, gồm kiến trúc, dữ liệu ghi lại, t
 
 | ID | Công việc | Thực hiện | Kế hoạch implement |
 |---|---|---|---|
-| 3.1 | Phương án tối thiểu giữ `train` 500 câu × 4 seed đã ghi ở P2; `p3_log` nhận `TTALLOC_TRAIN_LIMIT=500` và chỉ ghi thêm `test_main` × 8 seed. Nếu learning curve đề xuất tăng train, dừng dự toán và xin duyệt trước; không tự ghi tới 1.500 câu. `test_clean` và `test_ood` thuộc mở rộng | Agent; SV duyệt dùng GPU | Bước chạy 1 |
+| 3.1 | Phương án tối thiểu giữ `train` 500 câu × 4 seed đã ghi ở P2; `p3_log` nhận `TTALLOC_TRAIN_LIMIT=500` và chỉ ghi thêm `test_main` × 8 seed. Nếu learning curve đề xuất tăng train, dừng dự toán và xin duyệt trước; không tự ghi tới 1.500 câu. `test_clean` thuộc phần mở rộng | Agent; SV duyệt dùng GPU | Bước chạy 1 |
 | 3.2 | *(Để sau, chuyển sang việc 5.1.)* Các phương pháp so sánh còn lại | — | P5.T1 |
 | 3.3 | Cài đặt các biến thể cho ablation (mục 7.4) | Agent | P3.T3 |
 | 3.4 | Bộ ước lượng v1 trên 500 câu train đã ghi, hoặc cỡ tăng thêm đã được duyệt, với đủ đặc trưng ở [mục 4.3 của báo cáo phương pháp chi tiết](Bao-cao-Phuong-phap-chi-tiet.md#L120); so sánh LightGBM với logistic regression theo từng $h$, chọn theo log-loss trên `val` | Agent | Bước chạy 2 |
@@ -403,7 +404,7 @@ Toàn bộ đặc tả mã nguồn, gồm kiến trúc, dữ liệu ghi lại, t
 | ID | Công việc | Thực hiện | Kế hoạch implement |
 |---|---|---|---|
 | 5.1 | Các phương pháp so sánh để sau (mục 7.2): B0, B1, M1, O1; nếu còn thời gian thì B3, B4, B5 và Dynasor-CoT. Chạy trong mô phỏng trên dữ liệu đã ghi với cấu hình đã khóa, không cần GPU; bổ sung vào E2 và phân rã đầy đủ ở E3 | Agent; SV duyệt cấu hình khóa | P5.T1, bước chạy 1 |
-| 5.2 | Tập sạch AIME 2026 và HMMT 02/2026; GPQA-Diamond với bộ ước lượng học trên toán | Agent; SV duyệt dùng GPU | Bước chạy 2 |
+| 5.2 | AIME 2026 và HMMT 02/2026. Dùng lại log của lượt xác nhận độc lập đã duyệt | Agent; SV duyệt GPU nếu còn thiếu log | Bước chạy 2 |
 | 5.3 | Thành phần lô (mục 4.2) và kích thước lô $N \in \{32, 128, 500\}$ | Agent | Bước chạy 3 |
 | 5.4 | (Có thể) Model thứ hai, chọn theo kinh phí: R1-Distill-Qwen-1,5B chạy được trên GPU 16–24 GB; R1-Distill-Qwen-7B hoặc Qwen3-8B cần GPU thuê lớn hơn. Kiểm tra lại dạng câu trả lời; ghi dữ liệu; bộ ước lượng và hiệu chuẩn riêng; chỉnh tham số và khóa cấu hình; E2 và E4 rút gọn trên mô phỏng | SV quyết định; Agent; SV duyệt dùng GPU và cấu hình khóa | P5.T2, bước chạy 4 |
 | 5.5 | (Có thể) Một hướng mở rộng ở [mục 7.5 của báo cáo phương pháp chi tiết](Bao-cao-Phuong-phap-chi-tiet.md#L235), chỉ khi P0–P4 đều đạt mà không phải cắt phạm vi | SV quyết định; Agent làm khi đã có đặc tả | P5.T3 |
@@ -412,7 +413,7 @@ Toàn bộ đặc tả mã nguồn, gồm kiến trúc, dữ liệu ghi lại, t
 
 **Tiêu chí hoàn thành:** mọi phần được giao của P5 có kết quả, kể cả khi kết quả âm tính.
 
-Đặc tả mã nguồn: [P5 trong kế hoạch implement](Ke-hoach-implement.md#L1073).
+[Đặc tả kỹ thuật P5](PLAN.md#p5-mở-rộng).
 
 ### P6. Hoàn thiện
 
@@ -445,7 +446,7 @@ Toàn bộ đặc tả mã nguồn, gồm kiến trúc, dữ liệu ghi lại, t
 | E3 | Phân rã đóng góp của từng thành phần: hiện tại B2 → M2 → M3; đầy đủ nhóm ① đến ⑤ sau việc 5.1 | RQ3 | P3, P5 |
 | E4 | Ablation thành phần và độ nhạy tham số | RQ3 | P3 |
 | E5 | Chạy thật trên vLLM: đối chiếu với mô phỏng, đo thời gian và chi phí hệ thống | Khả thi | P4 |
-| E6 | Tập sạch, tập ngoài miền, thành phần và kích thước lô; model thứ hai nếu làm | Tổng quát | P5 |
+| E6 | Tập toán độc lập, thành phần và kích thước lô, model thứ hai nếu được chọn | Tổng quát hóa trên bài toán | P5 |
 
 ### 7.2. Các phương pháp so sánh
 
@@ -597,7 +598,7 @@ Các rủi ro kỹ thuật của bản thân phương pháp đã nêu ở [mục
 - [ ] Thống nhất với giảng viên hướng dẫn: hạn nộp khóa luận, các ngưỡng ở mục 2.1 và mục 8, nguồn GPU, việc đổi model chính sang Qwen3-1,7B.
 - [ ] Tạo tài khoản Kaggle và xác minh số điện thoại (để dùng GPU và internet); thử chạy vLLM với Qwen3-1,7B trên T4.
 - [ ] Tạo tài khoản Vast.ai, nạp một khoản nhỏ; thử thuê một RTX 3090 trong vài phút để kiểm tra driver, CUDA và dung lượng đĩa (khoảng 50 GB).
-- [ ] Chuẩn bị tài khoản Hugging Face cho máy chủ; chấp nhận điều khoản của GPQA.
+- [ ] Chuẩn bị tài khoản Hugging Face cho máy chủ.
 - [ ] Tạo repo `ttalloc`; chép kế hoạch implement, kế hoạch này và báo cáo phương pháp chi tiết vào `docs/` theo [mục 2.1 của kế hoạch implement](Ke-hoach-implement.md#L86).
 - [ ] Clone repo DEER; đọc phần gợi đáp án thử và phần tính độ tự tin, để duyệt quyết định của agent về lời nhắc gợi.
 - [ ] Giao P0 cho agent.
