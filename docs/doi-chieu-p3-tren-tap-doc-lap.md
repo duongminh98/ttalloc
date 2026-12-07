@@ -37,6 +37,8 @@ Token là trung bình mỗi lô 63 câu, làm tròn đến đơn vị. Chênh l�
 
 Mức 20% có chênh lệch quan sát lớn nhất (+2,36 điểm phần trăm), với khoảng 95% theo từng mức từ −0,68 đến +5,75 điểm phần trăm. Đây là kết quả thăm dò. Tập độc lập có 63 câu và hai seed, nên kết luận thống kê còn nhạy với kết quả của một vài câu.
 
+Chạy lại trên CPU với cùng snapshot và cấu hình mất 82,4 giây. Cả 151.200 dòng kết quả và số liệu của 12 ô phương pháp–quỹ khớp với lần chấm đầu tiên. [Nhật ký đánh giá](test-log.md)
+
 ## Tệp tái lập
 
 - Cấu hình khóa `80bf27b89138`. [Tệp cấu hình](../configs/locked/p3_branch_priority_independent_2_seeds.yaml)
