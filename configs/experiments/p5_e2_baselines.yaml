@@ -1,7 +1,7 @@
 extends: ../locked/e2_main_qwen3_1_7b_five_seeds.yaml
 name: p5_e2_mathematics_baselines
 locked: null
-tuned_from: null
+tuned_from: runs/p5-baselines-tune-20261208
 methods:
 - id: B0
   policy: uniform
@@ -9,7 +9,7 @@ methods:
   policy: deer
   params:
     cap: per_question_uniform
-    lambda: tuned
+    lambda: 0.9883214327683677
 - id: B2
   policy: deer
   rho_provider: null
@@ -19,8 +19,8 @@ methods:
 - id: M1
   policy: price_fixed
   params:
-    mu_min: tuned
-    b_max_mult: tuned
+    mu_min: 1.0209094148424328e-06
+    b_max_mult: 4.0
 - id: M2
   policy: price_adaptive
   rho_provider: null
