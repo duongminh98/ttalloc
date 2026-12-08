@@ -1,0 +1,14 @@
+# P4 benchmark for the frozen six-rollout branch ranker used in P5.
+extends: ../locked/p3_branch_priority_six_rollout_five_seeds.yaml
+name: e5_online_branch_priority
+locked: null
+tuned_from: null
+kind: online
+splits: [test_main]
+alphas: [0.5]
+batch: {composition: mix, sources: {math500: 500}, seed: 0}
+online: {seeds: [0, 1, 2], calib_draws: 200}
+sim:
+  draws: 200
+  workers: 1
+  required_seeds: [0, 1, 2, 3, 4]
