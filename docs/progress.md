@@ -1,5 +1,7 @@
 # Tiến độ
 
+**08/12/2026 — Hoàn tất hai phép chấm CPU P5 đã duyệt.** E2/E3 có 48 ô phương pháp–quỹ và đã đối chiếu khớp 2.688.000 dòng với P3. E6 chấm 47 ô ghép cặp và bỏ ô câu dễ ở quỹ 20% vì 45/200 lần rút thiếu phần quỹ dự trữ. Ở quỹ 40%, bản mới hơn DEER 0,32 điểm phần trăm ở lô 128 câu và 0,39 điểm ở lô cân bằng, với các khoảng hiệu chỉnh dương. Ở quỹ 20%, các lô cân bằng, thiên khó và chữ U ghi nhận chênh lệch âm sau hiệu chỉnh. Đã dùng lại kết quả AIME/HMMT đủ tám seed. [Báo cáo và CSV](ket-qua-p5.md)
+
 **08/12/2026 — Khởi động P5 trên CPU.** Đã thêm đối chứng chia đều, DEER hạn mức đều, giá cố định và cận trên biết trước đáp án. Review P5a đạt. Đã chạy thử lưới cỡ lô và thành phần trên `val`, gồm 84 ô phương pháp–quỹ–lô, và hoàn tất dò 50 cấu hình trên `val` cho mỗi đối chứng có tham số. Độ chính xác trung bình qua sáu mức quỹ của cấu hình được chọn là 72,32% cho DEER hạn mức đều và 79,52% cho giá cố định. Tham số đã ghi vào bản cấu hình trình duyệt. Đang chờ duyệt khóa và chạy trên `test_main`. E6 dùng lại kết quả tập AIME/HMMT đủ tám seed. Các lượt chấm `test_main` sẽ dùng cùng năm seed đã ghi ở P3. [Review P5a](review/P5a.md) · [Thiết kế](decisions.md#adr-027-thiết-kế-lưới-p5-trên-log-toán-đã-ghi)
 
 **08/12/2026 — Hoàn tất đối chiếu tám seed trên tập toán độc lập.** Đã xác minh 504 lượt giải và chấm đủ sáu mức quỹ. Ở mức chính 40%, bản mới chênh +0,57 điểm phần trăm so với DEER. Phép thử xác nhận lợi thế ở quỹ 40% trên tập toán độc lập này. [Bảng đánh giá](doi-chieu-p3-tren-tap-doc-lap.md)

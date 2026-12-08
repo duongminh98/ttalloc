@@ -58,3 +58,7 @@ Mỗi lần chạy bất kỳ lệnh nào trên `test_*`, hoặc khóa một c�
 | 2026-12-07T09:51:32+00:00 | eval-test p3_branch_priority_independent_2_seeds | test_clean | 80bf27b89138 | Dương Tuấn Minh | runs/20261207-095018_eval-test-p3_branch_priority_independent_2_seeds_80bf27b89138 |
 | 2026-12-07T10:47:10+00:00 | eval-test p3_branch_priority_independent_2_seeds | test_clean | 80bf27b89138 | Dương Tuấn Minh | runs/20261207-104548_eval-test-p3_branch_priority_independent_2_seeds_80bf27b89138 |
 | 2026-12-07T19:09:14+00:00 | eval-test p3_branch_priority_independent | test_clean | b27bf870b3a3 | Dương Tuấn Minh | runs/20261207-190619_eval-test-p3_branch_priority_independent_b27bf870b3a3 |
+| 2026-12-08T08:22:12+00:00 | lock p5_e2_mathematics_baselines | test_main | 208405e8ca06 | — | configs/locked/p5_e2_mathematics_baselines.yaml |
+| 2026-12-08T08:22:13+00:00 | lock p5_e6_mathematics_batches | test_main | 058a416cc65e | — | configs/locked/p5_e6_mathematics_batches.yaml |
+| 2026-12-08T08:38:23+00:00 | eval-test p5_e2_mathematics_baselines | test_main | 208405e8ca06 | Dương Tuấn Minh | runs/20261208-082224_eval-test-p5_e2_mathematics_baselines_208405e8ca06 |
+| 2026-12-08T08:56:03+00:00 | eval-test p5_e6_mathematics_batches | test_main | 058a416cc65e | Dương Tuấn Minh | runs/20261208-083836_eval-test-p5_e6_mathematics_batches_058a416cc65e |
