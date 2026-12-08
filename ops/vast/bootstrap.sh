@@ -30,6 +30,8 @@ if [ "$JOB" = pairwise_pilot ]; then
   SYNC_PATHS="runs/pairwise_pilot"
 elif [ "$JOB" = p3_independent_log ]; then
   SYNC_PATHS="data/logs/qwen3_1_7b/test_clean data/questions/test_clean.jsonl"
+elif [ "$JOB" = p4_branch_val ]; then
+  SYNC_PATHS="runs"
 fi
 export PYTHONUNBUFFERED=1 HF_HUB_ENABLE_HF_TRANSFER=0
 uses_p2_checkpoint() { [[ "$JOB" = p2_log || "$JOB" = p2_extend_train ]]; }
@@ -79,6 +81,13 @@ elif [ "$JOB" = pairwise_pilot ]; then
 elif [ "$JOB" = p3_independent_log ]; then
   if ! hf pull $SYNC_PATHS; then
     status failed "khôi phục dữ liệu test_clean lỗi"
+    put_log
+    exit 1
+  fi
+elif [ "$JOB" = p4_branch_val ]; then
+  if ! hf pull data/logs/qwen3_1_7b/val data/questions/val.jsonl \
+    runs/p3-val-next-segment-20261205/models runs/p3-val-one-vs-six-20261205/models.json; then
+    status failed "khôi phục đầu vào P4 lỗi"
     put_log
     exit 1
   fi

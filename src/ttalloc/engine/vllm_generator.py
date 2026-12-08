@@ -81,6 +81,13 @@ class VllmGenerator:
         except Exception:
             return None
 
+    def reset_prefix_cache(self) -> None:
+        reset = getattr(self.llm, "reset_prefix_cache", None)
+        if reset is None:
+            reset = self.llm.llm_engine.reset_prefix_cache
+        if reset() is False:
+            raise RuntimeError("vLLM did not reset the prefix cache between paired runs")
+
     def prefix_cache_hit_rate(self) -> float | None:
         """Tỉ lệ trúng prefix cache cộng dồn, nếu phiên bản vLLM cung cấp số đo (không có thì None)."""
         try:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -66,6 +67,9 @@ def load_branch_ranker(model_dir: Path, calibration: Path, digests: tuple[tuple[
 class BranchPriorityDeer(DeerPolicy):
     ranker: BranchRanker | None = None
     hard_cap: int = 0
+    ranking_calls: int = 0
+    ranking_questions: int = 0
+    ranking_seconds: float = 0.0
 
     def decide(self, active: list[QuestionState], pool: PoolView) -> dict[TraceKey, Decision]:
         proposals = super().decide(active, pool)
@@ -80,6 +84,7 @@ class BranchPriorityDeer(DeerPolicy):
         if demand <= available:
             return proposals
 
+        started = time.perf_counter()
         features = []
         for state, cap in options:
             probe = state.features.last
@@ -97,4 +102,7 @@ class BranchPriorityDeer(DeerPolicy):
         assert self.ranker is not None
         for (state, _), score in zip(options, self.ranker.score(pd.DataFrame(features)), strict=True):
             state.rho = float(score)
+        self.ranking_calls += 1
+        self.ranking_questions += len(options)
+        self.ranking_seconds += time.perf_counter() - started
         return proposals

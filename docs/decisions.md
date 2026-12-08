@@ -248,3 +248,8 @@ Mỗi chỗ lệch đặc tả, mâu thuẫn hoặc chỗ chưa rõ được ghi
 - E2 dùng cùng snapshot 560 câu, năm seed, 200 lần rút mỗi quỹ và cấu hình đã khóa từ P3. Bổ sung chia đều, DEER với hạn mức đều, giá cố định và cận trên biết trước đáp án. Giữ các phiên bản P3 và thêm bản kết hợp bộ ước lượng sáu lượt để đọc cùng bảng. B0 và O1 không có tham số học. B1 và M1 mỗi phương pháp được thử 50 cấu hình trên `val`.
 - Với giá cố định, dùng cận trên an toàn `1 / (min(horizons) * (1 + omega))` cho bước tìm theo A11. Giá này chặn mọi lợi ích trên mỗi token có thể xuất hiện. Hiệu chỉnh chỉ đọc lượng token, còn chọn cấu hình dùng độ chính xác trên `val`.
 - E6 dùng lại kết quả AIME/HMMT đủ tám seed. Lưới bổ sung so bản kết hợp sáu lượt với DEER trên `test_main` với cùng năm seed đã lưu. Phép thử kích thước rút 32, 128 và 500 câu từ tập chính. Phép thử thành phần dùng lô 100 câu toán phân tầng và lô trộn 100 câu MATH-500 với 60 câu AIME. Báo riêng ô thiếu ngân sách tối thiểu cho bộ bảo vệ nếu xảy ra.
+
+## ADR-028: Thử chạy thật với bộ ước lượng sáu lượt
+
+- Lượt thăm dò dùng 64 câu `val` ở quỹ 40%, một seed cho mỗi phương pháp. DEER và ứng viên dùng đúng chính sách, tham số, ba mô hình con và tệp hệ số đã khóa ở P3/P5. Mô phỏng dùng chung câu hỏi, hạn mức và số câu hoạt động đồng thời với chạy thật. P4 chính thức và đo với DEER upstream được theo dõi ở các bước riêng trong PLAN.
+- Khi so với bộ xếp hạng và bật prefix cache, làm rỗng cache trước mỗi lần chạy đo để hai phương pháp không hưởng cache từ lần chạy trước. Ghi thời gian tổng, thời gian điều khiển, số vòng dùng bộ ước lượng, số lượt xếp hạng câu và thời gian riêng của bước xếp hạng. Lượt thăm dò một seed vẫn có thể chịu ảnh hưởng thứ tự chạy và khởi tạo kernel.

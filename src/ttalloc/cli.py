@@ -924,7 +924,11 @@ def _online(cfg: Any, prefix: str) -> Path:
     _echo(f"max_active = {m_active}")
     env.cfg = cfg.model_copy(update={"sim": cfg.sim.model_copy(update={"max_active": m_active})})
     d = _run_dir(f"{prefix}-{cfg.name}", cfg)
-    s = run_online(env.cfg, ctx, gen, env, pids, d, m_active, hit_rate=gen.prefix_cache_hit_rate, log=_echo)
+    compare_branch = any(m.rho_provider == "branch_priority" for m in cfg.methods)
+    s = run_online(
+        env.cfg, ctx, gen, env, pids, d, m_active, hit_rate=gen.prefix_cache_hit_rate, log=_echo,
+        reset_prefix_cache=gen.reset_prefix_cache if compare_branch and cfg.engine.enable_prefix_caching else None,
+    )
     s["gpu"] = gpu_info()
     _write_json(d / "summary.json", s)
     return d

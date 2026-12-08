@@ -24,6 +24,7 @@ from ttalloc.engine.live_source import LiveSource
 from ttalloc.logging.schema import PER_QUESTION_SCHEMA, TIMING_SCHEMA, to_table
 from ttalloc.logging.store import atomic_write_table
 from ttalloc.online.timing import RoundTimer
+from ttalloc.policies.branch_priority import BranchPriorityDeer
 from ttalloc.sim.env import Draw, SimEnv, batch_name
 from ttalloc.sim.run import needs_calibration, outcome_rows, run_draws, summarize_cell
 from ttalloc.sim.tune import calibrate_b2
@@ -46,6 +47,7 @@ def run_online(
     max_active: int,
     hit_rate: Callable[[], float | None] | None = None,
     log: Callable[[str], None] = print,
+    reset_prefix_cache: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
     qs = list(env.questions.values())
     qids = build_batch(qs, cfg.batch, np.random.default_rng(cfg.batch.seed))
@@ -94,6 +96,8 @@ def run_online(
                 for d, r in zip(ref_draws, sim_res, strict=True)
             ]
             for seed in cfg.online.seeds:
+                if reset_prefix_cache is not None:
+                    reset_prefix_cache()
                 keys = [TraceKey(q, seed) for q in qids]
                 src = LiveSource(
                     generator,
@@ -129,6 +133,12 @@ def run_online(
                         "exceeded": res.spent.total > budget,
                     }
                 )
+                if isinstance(pol, BranchPriorityDeer):
+                    cell["branch_ranking"] = {
+                        "calls": pol.ranking_calls,
+                        "questions_ranked": pol.ranking_questions,
+                        "seconds": pol.ranking_seconds,
+                    }
                 cell["sim_mean_accuracy"] = float(np.mean([r.accuracy for r in sim_res]))
                 cells.append(cell)
                 log(
@@ -146,6 +156,7 @@ def run_online(
         "cells": cells,
         "batch_qids": qids,
         "gpu": None,
+        "prefix_cache_reset_between_runs": reset_prefix_cache is not None,
         "known_sim_live_gaps": "PLAN mục 7.6",
     }
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
