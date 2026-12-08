@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +17,9 @@ from ttalloc.features.curve import EmpiricalCurves
 from ttalloc.features.events import LoggedChain
 from ttalloc.policies.deer import DeerPolicy
 from ttalloc.policies.price import PricePolicy
+from ttalloc.policies.uniform import UniformPolicy
 from ttalloc.sim.logged_source import LoggedSource
+from ttalloc.sim.oracle import run_oracle
 from ttalloc.sim.providers import CurveRhoProvider, EstimatorRhoProvider, TableRhoProvider
 from ttalloc.types import Policy, Question, RhoProvider, TraceKey
 
@@ -66,6 +68,7 @@ class SimEnv:
     require_think_end: bool = False
     seeds_by_q: dict[str, list[int]] = field(default_factory=dict)
     _curves: EmpiricalCurves | None = None
+    _fixed_providers: dict[int, RhoProvider] = field(default_factory=dict)
     _cfull: dict[tuple[str, int], float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -97,7 +100,7 @@ class SimEnv:
 
     def b_max_for(self, policy: str, params: dict[str, Any]) -> int:
         cap = self.l_log - self.c_ans_max
-        if policy == "price_adaptive":
+        if policy in ("price_adaptive", "price_fixed"):
             mult = params.get("b_max_mult", self.cfg.policy.b_max_mult)
             b = cap if mult is None else min(int(float(mult) * self.ref_median), cap)
         else:
@@ -166,20 +169,21 @@ class SimEnv:
 
     # ---------------------------------------------------------------- chính sách và RhoProvider
 
-    def make(self, m: MethodCfg, allowance: int | None = None) -> tuple[Policy, RhoProvider | None, int]:
+    def make(self, m: MethodCfg, allowance: int | float | None = None) -> tuple[Policy, RhoProvider | None, int]:
         params = resolve_params(m, self.cfg)
         b_max = self.b_max_for(m.policy, params)
-        if m.policy == "deer":
+        if m.policy in ("deer", "uniform"):
             lam = float(params.get("lambda", self.cfg.deer.lambda_))
-            deer = DeerPolicy(
+            policy_type = UniformPolicy if m.policy == "uniform" else DeerPolicy
+            deer = policy_type(
                 lam=lam,
                 conf_mode=self.conf_mode,  # type: ignore[arg-type]
                 require_think_end=self.require_think_end,
                 dp=self.cfg.dp,
                 c_ans_max=self.c_ans_max,
-                c_probe_max=self.c_probe_max,
+                c_probe_max=self.c_probe_max if m.policy == "deer" else 0,
                 min_segment=self.cfg.guard.min_segment,
-                allowance=allowance,
+                allowance=None if allowance is None else int(allowance),
             )
             pol: Policy = deer
             if m.rho_provider == "branch_priority":
@@ -192,11 +196,19 @@ class SimEnv:
                 )
                 pol = BranchPriorityDeer(**vars(deer), ranker=ranker, hard_cap=b_max)
             return pol, None, b_max
-        if m.policy == "price_adaptive":
+        if m.policy in ("price_adaptive", "price_fixed"):
             mu_min = params.get("mu_min", self.cfg.policy.mu_min)
             if mu_min is None:
                 raise ValueError(f"{m.id}: chưa có mu_min (đặt policy.mu_min hoặc params.mu_min, hoặc chạy tune)")
-            pol = PricePolicy(dp=self.cfg.dp, mu_min=float(mu_min), b_max=b_max, run_seed=self.cfg.run_seed)
+            fixed = allowance if m.policy == "price_fixed" else None
+            if m.policy == "price_fixed" and fixed is None:
+                raise ValueError(f"{m.id}: fixed price needs a calibrated value")
+            pol = PricePolicy(dp=self.cfg.dp, mu_min=float(mu_min), b_max=b_max, run_seed=self.cfg.run_seed,
+                              fixed_mu=fixed)
+            if m.policy == "price_fixed" and m.rho_provider is None:
+                if b_max not in self._fixed_providers:
+                    self._fixed_providers[b_max] = self.provider(m, b_max)
+                return pol, self._fixed_providers[b_max], b_max
             return pol, self.provider(m, b_max), b_max
         raise ValueError(f"chính sách chưa cài: {m.policy} (các phương pháp để sau thuộc P5.T1)")
 
@@ -212,11 +224,20 @@ class SimEnv:
             return TableRhoProvider(self.table, self.paths, est)
         return est
 
-    def run(self, m: MethodCfg, keys: list[TraceKey], budget: int, allowance: int | None = None) -> BatchResult:
+    def run(self, m: MethodCfg, keys: list[TraceKey], budget: int, allowance: int | float | None = None) -> BatchResult:
+        if m.policy == "oracle":
+            if self.cfg.answer.on_stop != "forced":
+                raise ValueError("oracle requires recorded forced answers at decision points")
+            return run_oracle([self.chains[k] for k in keys], budget)
+        if m.policy == "uniform" or m.params.get("cap") == "per_question_uniform":
+            allowance = budget // len(keys)
         pol, prov, b_max = self.make(m, allowance)
         src = LoggedSource(
             {k: self.chains[k] for k in keys},
             on_stop=self.cfg.answer.on_stop,
             answer_types={q: self.questions[q].answer_type for q in {k.qid for k in keys}},
         )
-        return run_batch(keys, pol, src, prov, self.runner_cfg(b_max), budget)
+        rc = self.runner_cfg(b_max)
+        if not pol.uses_probes:
+            rc = replace(rc, c_probe_max=0)
+        return run_batch(keys, pol, src, prov, rc, budget)

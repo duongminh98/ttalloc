@@ -1,5 +1,7 @@
 # Tiến độ
 
+**08/12/2026 — Khởi động P5 trên CPU.** Đã thêm đối chứng chia đều, DEER hạn mức đều, giá cố định và cận trên biết trước đáp án. Review P5a đạt. Đã chạy thử lưới cỡ lô và thành phần trên `val`, gồm 84 ô phương pháp–quỹ–lô, và đang hoàn tất dò 50 cấu hình cho mỗi đối chứng có tham số. E6 dùng lại kết quả tập AIME/HMMT đủ tám seed. Các lượt chấm `test_main` sẽ dùng cùng năm seed đã ghi ở P3. [Review P5a](review/P5a.md) · [Thiết kế](decisions.md#adr-027-thiết-kế-lưới-p5-trên-log-toán-đã-ghi)
+
 **08/12/2026 — Hoàn tất đối chiếu tám seed trên tập toán độc lập.** Đã xác minh 504 lượt giải và chấm đủ sáu mức quỹ. Ở mức chính 40%, bản mới chênh +0,57 điểm phần trăm so với DEER. Phép thử xác nhận lợi thế ở quỹ 40% trên tập toán độc lập này. [Bảng đánh giá](doi-chieu-p3-tren-tap-doc-lap.md)
 
 **07/12/2026 — Cập nhật phạm vi P5.** Bỏ phép thử GPQA-Diamond theo quyết định của người dùng. P5 tập trung vào tập toán độc lập, đối chứng bổ sung và phân tích các lô. Lượt ghi tiếp tám seed trên tập toán vẫn chạy theo trần đã duyệt. [Kế hoạch P5](Ke-hoach-thuc-hien-de-tai.md#p5-mở-rộng)

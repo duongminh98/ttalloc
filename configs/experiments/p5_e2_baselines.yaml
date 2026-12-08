@@ -1,0 +1,56 @@
+extends: ../locked/e2_main_qwen3_1_7b_five_seeds.yaml
+name: p5_e2_mathematics_baselines
+locked: null
+tuned_from: null
+methods:
+- id: B0
+  policy: uniform
+- id: B1
+  policy: deer
+  params:
+    cap: per_question_uniform
+    lambda: tuned
+- id: B2
+  policy: deer
+  rho_provider: null
+  params:
+    lambda: 0.9942454747488402
+    cap: calibrated
+- id: M1
+  policy: price_fixed
+  params:
+    mu_min: tuned
+    b_max_mult: tuned
+- id: M2
+  policy: price_adaptive
+  rho_provider: null
+  params:
+    mu_min: 6.250224444460544e-07
+    b_max_mult: 4.0
+- id: M3
+  policy: price_adaptive
+  rho_provider: curve
+  params:
+    mu_min: 4.258556896021391e-07
+    b_max_mult: 4.0
+- id: O1
+  policy: oracle
+- id: branch_six
+  policy: deer
+  rho_provider: branch_priority
+  params:
+    lambda: 0.9942454747488402
+    cap: calibrated
+    branch_model_dir: runs/p3-val-next-segment-20261205/models
+    branch_calibration: runs/p3-val-one-vs-six-20261205/models.json
+    branch_sha256:
+      right/meta.json: c35f7727efd9a303aa7bdfc0591c9b2534979bbd008184223a3d7b84eb9b83b1
+      right/model.txt: 6d77328432803b168b58d49c4fc83f13affa6dccaed355892d26df741e693f03
+      right/isotonic.pkl: 2ae71ba29d699148c6c17cc6fd34c80a118de6cc288730a9eee19214e8afdb99
+      rescue/meta.json: c4eacb1ea6809f89f6e43aa3dea13fdbc12f50b66792b00ab2dff10a7ff84594
+      rescue/model.txt: 2b2de62db9c9b392d35e82dab28c2e1b2b471ad896c38d637e806c8f61341d36
+      rescue/isotonic.pkl: c4a7db915a392bb0141af67330345e254dedffcd5a41e20049cab9a862d1030a
+      harm/meta.json: a3a581b2df204227dfebb8cba45a90a79409abad38202c76aca09ce2e2e34f94
+      harm/model.txt: ab1c02e1ec410c6d11b6e3c362d1cc4a47c6c183dc6b97dbfaafad4f200bee43
+      harm/isotonic.pkl: d3b77d819af86534f110ab31f15f15d7b188b050ff8abf53ecba16dc1d724763
+      calibration: 843688e0b056b2fb40b25c36b6f8e35abdeddd41ff476251a7c7f39fad9c2d71

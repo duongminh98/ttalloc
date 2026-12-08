@@ -1,0 +1,5 @@
+extends: tune_val.yaml
+name: p5_additional_baselines
+methods:
+  - {id: B1, policy: deer, params: {cap: per_question_uniform}}
+  - {id: M1, policy: price_fixed}

@@ -242,3 +242,9 @@ Mỗi chỗ lệch đặc tả, mâu thuẫn hoặc chỗ chưa rõ được ghi
 - Ngày 07/12/2026, người dùng quyết định bỏ đánh giá GPQA-Diamond khỏi P5. Dự toán hiện hành không có lượt thuê GPU hay phần phân tích cho tập này.
 - P5 tiếp tục với đối chứng bổ sung, AIME 2026 và HMMT tháng 2/2026, cùng các kích thước và thành phần lô theo kế hoạch. Model thứ hai vẫn là phần được chọn riêng.
 - Giữ danh sách `test_ood` đã khóa, mã băm và hồ sơ P0 để tái lập lịch sử chia tập. Kết quả P5 mô tả tính tổng quát trên bài toán.
+
+## ADR-027: Thiết kế lưới P5 trên log toán đã ghi
+
+- E2 dùng cùng snapshot 560 câu, năm seed, 200 lần rút mỗi quỹ và cấu hình đã khóa từ P3. Bổ sung chia đều, DEER với hạn mức đều, giá cố định và cận trên biết trước đáp án. Giữ các phiên bản P3 và thêm bản kết hợp bộ ước lượng sáu lượt để đọc cùng bảng. B0 và O1 không có tham số học. B1 và M1 mỗi phương pháp được thử 50 cấu hình trên `val`.
+- Với giá cố định, dùng cận trên an toàn `1 / (min(horizons) * (1 + omega))` cho bước tìm theo A11. Giá này chặn mọi lợi ích trên mỗi token có thể xuất hiện. Hiệu chỉnh chỉ đọc lượng token, còn chọn cấu hình dùng độ chính xác trên `val`.
+- E6 dùng lại kết quả AIME/HMMT đủ tám seed. Lưới bổ sung so bản kết hợp sáu lượt với DEER trên `test_main` với cùng năm seed đã lưu. Phép thử kích thước rút 32, 128 và 500 câu từ tập chính. Phép thử thành phần dùng lô 100 câu toán phân tầng và lô trộn 100 câu MATH-500 với 60 câu AIME. Báo riêng ô thiếu ngân sách tối thiểu cho bộ bảo vệ nếu xảy ra.

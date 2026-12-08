@@ -11,7 +11,7 @@ from ttalloc.sim.env import resolve_params
 
 EXP_DIR = CONFIGS_DIR / "experiments"
 FILES = sorted(EXP_DIR.rglob("*.yaml"))
-POLICIES = {"deer", "price_adaptive"}  # các chính sách đã cài (B2, M2, M3); còn lại ở P5.T1
+POLICIES = {"deer", "price_adaptive", "uniform", "price_fixed", "oracle"}
 
 
 def test_experiment_dir_not_empty() -> None:

@@ -106,7 +106,7 @@ def ref_median_chain_len(cfg: ExperimentCfg) -> float:
 
 
 def needs_estimator(cfg: ExperimentCfg) -> bool:
-    return any(m.policy == "price_adaptive" and m.rho_provider != "curve" for m in cfg.methods)
+    return any(m.policy in ("price_adaptive", "price_fixed") and m.rho_provider != "curve" for m in cfg.methods)
 
 
 def load_env(cfg: ExperimentCfg, split: str, build_missing_table: bool = True) -> SimEnv:

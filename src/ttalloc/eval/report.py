@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Hashable
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -184,6 +185,15 @@ def build_report(
     files += write_table(auc_table(cells, ref), out, "auc")
     if ref in set(pq.method):
         files += write_table(comparison_table(pq, ref, rng, n_boot, level), out, f"diff_vs_{ref}")
+    decomposition = ("B1", "B2", "M1", "M2", "M3", "O1")
+    if set(decomposition) <= set(pq.method):
+        comparisons = [
+            comparison_table(pq[pq.method.isin((before, after))], before, rng, n_boot, level)
+            for before, after in pairwise(decomposition)
+        ]
+        adjacent = pd.concat(comparisons, ignore_index=True)
+        if not adjacent.empty:
+            files += write_table(adjacent, out, "decomposition")
     difficulties = []
     miscuts = []
     for run_dir in run_dirs:

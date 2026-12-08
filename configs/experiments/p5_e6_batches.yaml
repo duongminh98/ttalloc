@@ -1,0 +1,14 @@
+extends: ../locked/p3_branch_priority_six_rollout_five_seeds.yaml
+name: p5_e6_mathematics_batches
+locked: null
+batches:
+  - {composition: all, n: 32}
+  - {composition: all, n: 128}
+  - {composition: all, n: 500}
+  - {composition: balanced, n: 100}
+  - {composition: easy, n: 100}
+  - {composition: hard, n: 100}
+  - {composition: u, n: 100}
+  - {composition: mix, sources: {aime_2024: 30, aime_2025: 30, math500: 100}}
+sim:
+  skip_infeasible_exploratory_batches: true

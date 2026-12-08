@@ -31,6 +31,7 @@ class PricePolicy:
     uses_probes: bool = True
     uses_rho: bool = True
     stop_at_markers: bool = True
+    fixed_mu: float | None = None
     last_mu: float | None = None  # để ghi lại và kiểm tra
 
     def initial_request(self, s: QuestionState, pool: PoolView) -> Decision:
@@ -40,11 +41,14 @@ class PricePolicy:
         for s in active:
             if s.rho is None:
                 raise ValueError(f"{s.key}: chưa có rho (RhoProvider chưa điền)")
-        mu = adaptive_price(active, pool.available(), self.run_seed)
+        mu = self.fixed_mu
+        if mu is None:
+            mu = adaptive_price(active, pool.available(), self.run_seed)
         self.last_mu = mu
         out = {}
         for s in active:
             rho = float(s.rho)  # type: ignore[arg-type]
-            go = rho >= mu and rho > self.mu_min and s.gen_end < self.b_max
+            above_price = rho >= mu if self.fixed_mu is None else rho > mu
+            go = above_price and rho > self.mu_min and s.gen_end < self.b_max
             out[s.key] = Decision("continue", self.dp.m, self.dp.l_max) if go else Decision("stop")
         return out

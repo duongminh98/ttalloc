@@ -1141,7 +1141,7 @@ Thứ tự chạy nằm trong phần **Bước chạy** của từng phase (mụ
 
 ### 7.2. Các phương pháp
 
-Hiện tại chỉ cài B2 (baseline duy nhất), M2 (phương pháp đề xuất) và M3 (công cụ chẩn đoán cho cổng G1 và G2). Các phương pháp còn lại để sau, cài ở P5.T1.
+B2 là đối chứng chính. M2 là bộ phân bổ theo giá thích ứng và M3 dùng đường cong thực nghiệm để chẩn đoán G1 và G2. P5.T1 bổ sung các đối chứng B0, B1, M1 và O1.
 
 | Mã | Chính sách | Ngữ nghĩa | Môi trường | Cài ở |
 |---|---|---|---|---|

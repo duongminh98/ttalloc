@@ -18,17 +18,19 @@ from ttalloc.controller.runner import BatchResult
 from ttalloc.logging.schema import PER_QUESTION_SCHEMA, to_table
 from ttalloc.logging.store import atomic_write_table
 from ttalloc.sim.env import Draw, SimEnv, batch_name
-from ttalloc.sim.tune import calibrate_b2
+from ttalloc.sim.tune import calibrate_b2, calibrate_m1
 
 _ENV: SimEnv | None = None
 
 
-def _worker(m: MethodCfg, d: Draw, allowance: int | None) -> BatchResult:
+def _worker(m: MethodCfg, d: Draw, allowance: int | float | None) -> BatchResult:
     assert _ENV is not None
     return _ENV.run(m, d.keys, d.budget, allowance)
 
 
-def run_draws(env: SimEnv, m: MethodCfg, draws: list[Draw], allowance: int | None, workers: int) -> list[BatchResult]:
+def run_draws(
+    env: SimEnv, m: MethodCfg, draws: list[Draw], allowance: int | float | None, workers: int,
+) -> list[BatchResult]:
     if workers <= 1 or "fork" not in mp.get_all_start_methods():
         return [env.run(m, d.keys, d.budget, allowance) for d in draws]
     global _ENV
@@ -113,7 +115,7 @@ def run_experiment(
             bname = batch_name(batch)
             for alpha in cfg.alphas:
                 draws = env.draws(batch, alpha, cfg.sim.draws)
-                if cfg.sim.skip_infeasible_exploratory_batches and batch.composition != "all":
+                if cfg.sim.skip_infeasible_exploratory_batches and (batch.composition != "all" or batch.n is not None):
                     shortages = [
                         (d.draw, -pool.available()) for d in draws
                         if (pool := Pool(d.budget, env.c_ans_max, env.c_probe_max, cfg.dp.b_min,
@@ -129,7 +131,7 @@ def run_experiment(
                 for m in cfg.methods:
                     t0 = time.time()
                     cell: dict[str, Any] = {"split": split, "batch": bname, "alpha": alpha, "method": m.id}
-                    allowance = None
+                    allowance: int | float | None = None
                     if needs_calibration(m):
                         cal = calibrate_b2(env, m, draws[: cfg.sim.calib_draws or len(draws)])
                         allowance = cal.allowance
@@ -138,6 +140,15 @@ def run_experiment(
                             "calib_spend_ratio": cal.spend_ratio,
                             "budget_underused": cal.budget_underused,
                             "calib_iters": cal.iters,
+                        }
+                    if m.policy == "price_fixed":
+                        fixed = calibrate_m1(env, m, draws[: cfg.sim.calib_draws or len(draws)])
+                        allowance = fixed.allowance
+                        cell |= {
+                            "fixed_price": fixed.allowance,
+                            "calib_spend_ratio": fixed.spend_ratio,
+                            "budget_underused": fixed.budget_underused,
+                            "calib_iters": fixed.iters,
                         }
                     results = run_draws(env, m, draws, allowance, cfg.sim.workers)
                     for d, r in zip(draws, results, strict=True):

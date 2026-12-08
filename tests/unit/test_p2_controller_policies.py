@@ -21,6 +21,7 @@ from ttalloc.features.extract import FeatureState, feature_names
 from ttalloc.policies.base import tie_key
 from ttalloc.policies.deer import DeerPolicy
 from ttalloc.policies.price import PricePolicy, adaptive_price
+from ttalloc.policies.uniform import UniformPolicy
 from ttalloc.sim.logged_source import LoggedSource
 from ttalloc.sim.providers import CurveRhoProvider, EstimatorRhoProvider, TableRhoProvider
 from ttalloc.sim.table import build_table, canonical_paths
@@ -372,7 +373,9 @@ def prefix_estimator() -> Estimator:
     return est
 
 
-@pytest.mark.parametrize("which", ["deer", "price", "estimator", "table"])
+@pytest.mark.parametrize(
+    "which", ["deer", "uniform", "deer_cap", "price", "fixed_estimator", "fixed_table", "estimator", "table"],
+)
 def test_non_anticipation(which: str, prefix_estimator: Estimator) -> None:
     """I4: cắt chuỗi đang mô phỏng sau điểm j không đổi các quyết định tại các điểm <= j."""
     b_max = ENV.l_log - C_ANS_MAX
@@ -385,18 +388,22 @@ def test_non_anticipation(which: str, prefix_estimator: Estimator) -> None:
         j = chain.n_points * 2 // 3
         logs = []
         for c in (chain, chain.truncate_after(j)):
-            inner: DeerPolicy | PricePolicy = (
-                DeerPolicy(0.999, "geo", False, DP, C_ANS_MAX, C_PROBE_MAX, 256)
-                if which == "deer"
-                else PricePolicy(DP, mu_min=0.0, b_max=b_max, run_seed=0)
-            )
+            inner: DeerPolicy | PricePolicy
+            if which in {"deer", "deer_cap", "uniform"}:
+                policy = UniformPolicy if which == "uniform" else DeerPolicy
+                cap = None if which == "deer" else 10**6
+                inner = policy(0.999, "geo", False, DP, C_ANS_MAX, 0 if which == "uniform" else C_PROBE_MAX,
+                               256, allowance=cap)
+            else:
+                inner = PricePolicy(DP, mu_min=0.0, b_max=b_max, run_seed=0,
+                                    fixed_mu=1e-6 if which.startswith("fixed_") else None)
             pol = Recording(inner)
             prov: RhoProvider | None = None
             if which == "price":
                 prov = CurveRhoProvider(ENV.curves, ENV.cfg.policy.horizons, b_max, 0.0)
-            elif which in {"estimator", "table"}:
+            elif which in {"estimator", "table", "fixed_estimator", "fixed_table"}:
                 fallback = EstimatorRhoProvider(prefix_estimator, ENV.cfg.policy.horizons, b_max, 0.0)
-                prov = fallback if which == "estimator" else TableRhoProvider(table, paths, fallback)
+                prov = fallback if which.endswith("estimator") else TableRhoProvider(table, paths, fallback)
             rc = RunnerCfg(b_max, 256, C_ANS_MAX, C_PROBE_MAX, DP.b_min, 0)
             run_batch([key], pol, LoggedSource({key: c}), prov, rc, 10**7)  # type: ignore[arg-type]
             logs.append([r for r in pol.log if r[0] <= j])

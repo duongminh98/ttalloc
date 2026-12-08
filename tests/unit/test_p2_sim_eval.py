@@ -326,6 +326,21 @@ def test_report_keeps_runs_apart(sim_runs: list[Path], tmp_path: Path) -> None:
     assert set(pd.read_csv(tmp_path / "rep" / "diff_vs_B2.csv").run) == {d.name for d in sim_runs}
 
 
+def test_report_writes_adjacent_p5_comparisons(sim_runs: list[Path], tmp_path: Path) -> None:
+    run = tmp_path / "p5"
+    run.mkdir()
+    original = pd.read_parquet(sim_runs[0] / "per_question.parquet")
+    base = original[original.method.eq("B2")]
+    chain = ("B1", "B2", "M1", "M2", "M3", "O1")
+    pd.concat([base.assign(method=method) for method in chain]).to_parquet(run / "per_question.parquet")
+    build_report([run], tmp_path / "report", np.random.default_rng(0), n_boot=20)
+    pairs = pd.read_csv(tmp_path / "report" / "decomposition.csv")
+    assert list(zip(pairs.vs, pairs.method, strict=True))[:: base.alpha.nunique()] == [
+        ("B1", "B2"), ("B2", "M1"), ("M1", "M2"), ("M2", "M3"), ("M3", "O1"),
+    ]
+    assert pairs["diff"].eq(0).all()
+
+
 # ---------------------------------------------------------------- thống kê, chỉ số, cổng (P2.T17–T19)
 
 

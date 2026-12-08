@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 
 from ttalloc.config import BatchCfg, MethodCfg
-from ttalloc.sim.env import Draw, SimEnv
+from ttalloc.sim.env import Draw, SimEnv, resolve_params
 
 TARGET_LO = 0.98
 MAX_ITERS = 30
@@ -18,18 +18,18 @@ GRID = 6  # số điểm lưới bên trong (B/N, c_hi) khi c_hi chưa đạt m�
 
 
 @dataclass(frozen=True)
-class Calibration:
-    allowance: int
+class Calibration[Allowance: (int, float)]:
+    allowance: Allowance
     spend_ratio: float
     budget_underused: bool
     iters: int
 
 
-def spend_ratio(env: SimEnv, m: MethodCfg, draws: list[Draw], allowance: int) -> float:
+def spend_ratio(env: SimEnv, m: MethodCfg, draws: list[Draw], allowance: int | float) -> float:
     return float(np.mean([env.run(m, d.keys, d.budget, allowance).spent.total / d.budget for d in draws]))
 
 
-def calibrate_b2(env: SimEnv, m: MethodCfg, draws: list[Draw]) -> Calibration:
+def calibrate_b2(env: SimEnv, m: MethodCfg, draws: list[Draw]) -> Calibration[int]:
     """Chia đôi tìm hạn mức chung c trên [B/N, c_hi] sao cho chi tiêu trung bình nằm trong [0,98B; B] (A11).
 
     Bộ bảo vệ bảo đảm chi tiêu không vượt B, nên chỉ cần tìm c nhỏ nhất (trong sai số 1%) có tỉ lệ chi tiêu >= 0,98.
@@ -80,6 +80,33 @@ def calibrate_b2(env: SimEnv, m: MethodCfg, draws: list[Draw]) -> Calibration:
     return Calibration(best[0], best[1], False, it)
 
 
+def calibrate_m1(env: SimEnv, m: MethodCfg, draws: list[Draw]) -> Calibration[float]:
+    """Find a fixed price using spend only, searching in log-price space (A11)."""
+    params = resolve_params(m, env.cfg)
+    floor = max(float(params.get("mu_min", env.cfg.policy.mu_min) or 0.0), 1e-9)
+    floor_spend = spend_ratio(env, m, draws, floor)
+    if floor_spend < TARGET_LO:
+        return Calibration(floor, floor_spend, True, 1)
+    # A change in probability is at most one; this price rejects every possible rho.
+    ceiling = 1 / (min(env.cfg.policy.horizons) * (1 + env.omega))
+    if ceiling <= floor:
+        return Calibration(floor, floor_spend, False, 1)
+    lo, hi = math.log(floor), math.log(ceiling)
+    width = hi - lo
+    iterations = 1
+    for iteration in range(2, MAX_ITERS + 1):
+        if hi - lo <= TOL * width:
+            break
+        mid = (lo + hi) / 2
+        price = math.exp(mid)
+        ratio = spend_ratio(env, m, draws, price)
+        iterations = iteration
+        if ratio >= TARGET_LO:
+            return Calibration(price, ratio, False, iteration)
+        hi = mid
+    return Calibration(floor, floor_spend, False, iterations)
+
+
 # ---------------------------------------------------------------- tìm kiếm ngẫu nhiên (P3.T4)
 
 
@@ -90,7 +117,7 @@ def sample_configs(m: MethodCfg, env: SimEnv, n: int, rng: np.random.Generator) 
     for _ in range(n):
         if m.policy == "deer":
             out.append({"lambda": float(rng.uniform(t.lambda_range[0], t.lambda_range[1]))})
-        elif m.policy == "price_adaptive":
+        elif m.policy in ("price_adaptive", "price_fixed"):
             lo, hi = (math.log(x) for x in t.mu_min_range)
             out.append(
                 {"mu_min": float(math.exp(rng.uniform(lo, hi))), "b_max_mult": float(rng.choice(t.b_max_mult_choices))}
@@ -108,11 +135,15 @@ def evaluate_config(
     extra: dict[str, Any] = {}
     for a in alphas:
         draws = env.draws(batch, a, n_draws)
-        allowance = None
+        allowance: int | float | None = None
         if mm.policy == "deer" and mm.params.get("cap", "calibrated") == "calibrated":
             cal = calibrate_b2(env, mm, draws)
             allowance = cal.allowance
             extra[str(a)] = {"allowance": cal.allowance, "spend_ratio": cal.spend_ratio}
+        if mm.policy == "price_fixed":
+            fixed = calibrate_m1(env, mm, draws)
+            allowance = fixed.allowance
+            extra[str(a)] = {"fixed_price": fixed.allowance, "spend_ratio": fixed.spend_ratio}
         accs[str(a)] = float(np.mean([env.run(mm, d.keys, d.budget, allowance).accuracy for d in draws]))
     return {"params": params, "acc": accs, "objective": float(np.mean(list(accs.values()))), "calibration": extra}
 
