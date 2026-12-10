@@ -857,6 +857,7 @@ def lock_cmd(exp: Exp = None, sets: Sets = None) -> None:
 def eval_test(
     exp: Annotated[Path, typer.Option("--exp")], approved_by: Approved = None,
     estimator_only: Annotated[bool, typer.Option(help="Chỉ đánh giá bộ ước lượng E1.")] = False,
+    checkpoint: Annotated[Path | None, typer.Option(help="Lưu và tiếp tục từng seed của lượt chạy thật.")] = None,
 ) -> None:
     """Chạy trên test_* với config đã khóa và có người duyệt (P3.T5, mục 7.5): mô phỏng hoặc chạy thật."""
     from ttalloc.config import load_config
@@ -870,12 +871,14 @@ def eval_test(
         typer.echo(f"LỖI: {exc}", err=True)
         raise typer.Exit(code=2) from exc
     assert approved_by
+    if checkpoint is not None and (estimator_only or cfg.kind != "online"):
+        raise typer.BadParameter("--checkpoint chỉ dùng cho eval-test chạy thật")
     if estimator_only:
         for split in cfg.splits:
             d = _estimator_eval(split, cfg)
             record_eval(cfg, h, approved_by, d)
         return
-    d = _sim(cfg, "eval-test") if cfg.kind == "sim" else _online(cfg, "eval-test")
+    d = _sim(cfg, "eval-test") if cfg.kind == "sim" else _online(cfg, "eval-test", checkpoint)
     record_eval(cfg, h, approved_by, d)
 
 
@@ -891,7 +894,8 @@ def online_run(exp: Exp = None, sets: Sets = None) -> None:
     _online(cfg, "online")
 
 
-def _online(cfg: Any, prefix: str) -> Path:
+def _online(cfg: Any, prefix: str, checkpoint: Path | None = None) -> Path:
+    from ttalloc.baseline.checkpoint import read_payload
     from ttalloc.context import load_split_questions, model_context, prompt_ids_for
     from ttalloc.online.run import run_online
     from ttalloc.online.timing import estimate_max_active, kv_cache_tokens
@@ -921,6 +925,11 @@ def _online(cfg: Any, prefix: str) -> Path:
         m_active = estimate_max_active(
             kv_cache_tokens(gen.llm), n, int(b_min), max(len(v) for v in pids.values()), cfg.dp.b_min + cfg.dp.l_max
         )
+    if checkpoint is not None and checkpoint.exists():
+        previous_max = read_payload(checkpoint)["identity"]["max_active"]
+        if not isinstance(previous_max, int) or not 1 <= previous_max <= m_active:
+            raise ValueError("GPU cannot support the checkpoint's max_active")
+        m_active = previous_max
     _echo(f"max_active = {m_active}")
     env.cfg = cfg.model_copy(update={"sim": cfg.sim.model_copy(update={"max_active": m_active})})
     d = _run_dir(f"{prefix}-{cfg.name}", cfg)
@@ -928,6 +937,7 @@ def _online(cfg: Any, prefix: str) -> Path:
     s = run_online(
         env.cfg, ctx, gen, env, pids, d, m_active, hit_rate=gen.prefix_cache_hit_rate, log=_echo,
         reset_prefix_cache=gen.reset_prefix_cache if compare_branch and cfg.engine.enable_prefix_caching else None,
+        checkpoint=checkpoint,
     )
     s["gpu"] = gpu_info()
     _write_json(d / "summary.json", s)

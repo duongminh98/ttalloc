@@ -22,6 +22,14 @@ def read_payload(path: Path, expected_sha256: str | None = None) -> dict[str, An
     return payload
 
 
+def write_payload(path: Path, payload: dict[str, Any]) -> None:
+    blob = json.dumps({"payload": payload, "sha256": _digest(payload)}, ensure_ascii=False)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(blob, encoding="utf-8")
+    tmp.replace(path)
+
+
 class RowCheckpoint:
     def __init__(
         self, path: Path, identity: dict[str, Any], keys: list[tuple[str, int]], resume: Path | None = None
@@ -54,11 +62,7 @@ class RowCheckpoint:
         elapsed = self.seconds + seconds
         self._validate(merged, elapsed)
         payload = {"identity": self.identity, "rows": merged, "seconds": elapsed}
-        blob = json.dumps({"payload": payload, "sha256": _digest(payload)}, ensure_ascii=False)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(blob, encoding="utf-8")
-        tmp.replace(self.path)
+        write_payload(self.path, payload)
         self.rows, self.seconds = merged, elapsed
 
     def complete(self) -> None:

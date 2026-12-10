@@ -129,3 +129,57 @@ def test_branch_replay_reaches_ranker_under_shortage(world: Any, logged: dict[Tr
         assert policy.ranking_calls > 0 and policy.ranking_questions > 0 and policy.ranking_seconds > 0
         measurements.append((policy.ranking_calls, policy.ranking_questions))
     assert measurements[0] == measurements[1]
+
+
+def test_online_resumes_after_completed_seed_pair(
+    world: Any, logged: dict[TraceKey, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from ttalloc.baseline.checkpoint import read_payload
+    from ttalloc.config import MethodCfg
+    from ttalloc.context import ModelContext
+    from ttalloc.online import run as online
+    from ttalloc.sim.env import SimEnv
+
+    cfg = world.cfg.model_copy(update={
+        "alphas": [1.0],
+        "methods": [MethodCfg(id=name, policy="deer", params={"cap": "none"}) for name in ("first", "second")],
+        "online": world.cfg.online.model_copy(update={"seeds": [0, 1]}),
+        "sim": world.cfg.sim.model_copy(update={"draws": 3, "max_active": 6, "required_seeds": [0]}),
+    })
+    live_src = world.source()
+    ctx = ModelContext(cfg, live_src.model_cfg, world.tok, world.codec, live_src.prompts)
+    env = SimEnv(cfg, "val", logged, world.questions, live_src.c_ans_max(), live_src.c_probe_max(), 100)
+    run = tmp_path / "run"
+    run.mkdir()
+    checkpoint = tmp_path / "seed-checkpoint.json"
+    original_batch = online.run_batch
+    seen = []
+
+    def interrupted(*args: Any, **kwargs: Any) -> BatchResult:
+        seed = args[0][0].seed
+        seen.append(seed)
+        if seed == 1:
+            raise RuntimeError("interrupted")
+        return original_batch(*args, **kwargs)
+
+    monkeypatch.setattr(online, "run_batch", interrupted)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        online.run_online(cfg, ctx, world.generator(), env, world.prompt_ids, run, 6, checkpoint=checkpoint)
+    assert seen == [0, 0, 1]
+    assert len(read_payload(checkpoint)["seeds"]) == 2
+    assert not (run / "summary.json").exists()
+    with pytest.raises(ValueError, match="max_active mismatch"):
+        online.run_online(cfg, ctx, world.generator(), env, world.prompt_ids, run, 5, checkpoint=checkpoint)
+
+    def resumed(*args: Any, **kwargs: Any) -> BatchResult:
+        assert args[0][0].seed == 1
+        return original_batch(*args, **kwargs)
+
+    monkeypatch.setattr(online, "run_batch", resumed)
+    summary = online.run_online(cfg, ctx, world.generator(), env, world.prompt_ids, run, 6, checkpoint=checkpoint)
+    assert [(c["method"], c["seed"]) for c in summary["cells"]] == [
+        ("first", 0), ("second", 0), ("first", 1), ("second", 1),
+    ]
+    pq = pd.read_parquet(run / "per_question.parquet")
+    assert len(pq) == 4 * len(world.questions)
+    assert not pq.duplicated(["method", "seed", "qid"]).any()

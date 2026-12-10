@@ -1,5 +1,7 @@
 # Tiến độ
 
+**10/12/2026 — Chuẩn bị tiếp tục E5 theo checkpoint.** Với số dư hiện có, chia lượt thuê ở ranh giới phương pháp × seed. Kết quả đủ 500 câu của mỗi lượt được lưu kèm đo thời gian và đồng bộ vào kho riêng. Lượt thuê kế tiếp dùng lại các kết quả đã lưu và chạy phần còn thiếu. Cấu hình E5 và tiêu chí G3 giữ nguyên theo ADR-028.
+
 **10/12/2026 — Đã khóa cấu hình và xác minh đầu vào E5.** Lưới gồm 500 câu MATH-500, quỹ 50%, DEER và bộ ước lượng sáu lượt, ba seed cho mỗi phương pháp. Mã băm cấu hình `f1b8b7d5a17a`. Đã so khớp 844 tệp của gói đầu vào, kiểm mã băm log và bộ ước lượng, đồng bộ gói lên kho dữ liệu riêng. 324 kiểm thử CPU đạt và đủ 5 tập vượt kiểm tra toàn vẹn. Offer RTX 3090 giá 0,2033 USD/giờ với ổ 60 GB, dự toán 1,96 USD cho 8 giờ gồm mạng và biên 0,25 USD. Số dư 1,148 USD, đang chờ nạp thêm trước khi thuê. [Cấu hình đã khóa](../configs/locked/e5_online_branch_priority.yaml)
 
 **08/12/2026 — Hoàn tất lượt thăm dò sinh trực tiếp ở quỹ 40%.** Trên cùng 64 câu xác thực và một seed, bộ ước lượng đúng 55 câu, DEER đúng 53 câu. Hai phương pháp dùng 145.292 và 144.947 token trên quỹ 145.341. Đã kiểm đủ 128 dòng chạy trực tiếp và đối chiếu với phát lại cùng seed. Máy GPU đã thu hồi, mức giảm số dư khi xác nhận khoảng 0,094 USD. Lưới E5 và G3 vẫn chờ lượt đánh giá riêng. [Bảng kết quả và phân tích điểm dừng](kiem-tra-khop-mo-phong-p4.md)
