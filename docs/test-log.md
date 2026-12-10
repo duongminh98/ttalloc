@@ -63,3 +63,4 @@ Mỗi lần chạy bất kỳ lệnh nào trên `test_*`, hoặc khóa một c�
 | 2026-12-08T08:38:23+00:00 | eval-test p5_e2_mathematics_baselines | test_main | 208405e8ca06 | Dương Tuấn Minh | runs/20261208-082224_eval-test-p5_e2_mathematics_baselines_208405e8ca06 |
 | 2026-12-08T08:56:03+00:00 | eval-test p5_e6_mathematics_batches | test_main | 058a416cc65e | Dương Tuấn Minh | runs/20261208-083836_eval-test-p5_e6_mathematics_batches_058a416cc65e |
 | 2026-12-10T04:48:27+00:00 | lock e5_online_branch_priority | test_main | f1b8b7d5a17a | — | configs/locked/e5_online_branch_priority.yaml |
+| 2026-12-10T17:14:31+00:00 | lock e5_online_branch_priority_40 | test_main | 21e79755f1ef | — | configs/locked/e5_online_branch_priority_40.yaml |

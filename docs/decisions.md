@@ -256,3 +256,5 @@ Mỗi chỗ lệch đặc tả, mâu thuẫn hoặc chỗ chưa rõ được ghi
 - Cấu hình E5 dành cho bản mới so DEER với bộ xếp hạng sáu lượt cùng quỹ 50% trên MATH-500, ba seed mỗi phương pháp. Giữ riêng cấu hình E5 dùng giá thích ứng của kế hoạch ban đầu. Lượt thuê thăm dò dành cho `val`. Lưới E5 là lượt đánh giá riêng và cung cấp thời gian, bộ đếm token để tính G3. Dữ liệu đối chiếu giữ đúng snapshot năm seed của P3/P5.
 
 - Khi chia E5 qua nhiều lượt thuê, chạy xen kẽ hai phương pháp theo seed. Sau mỗi ô quỹ, phương pháp và seed, ghi kết quả từng câu và thời gian theo vòng vào checkpoint nguyên tử có checksum. Lần tiếp theo kiểm tra cấu hình, thứ tự câu, quỹ và giới hạn số câu đồng thời trước khi dùng lại. Ô đang sinh dở được chạy lại. Chỉ xuất kết quả E5 và tính G3 sau khi đủ lưới đã khóa. Báo cáo thời gian cần lưu ý phần cứng và quá trình khởi tạo giữa các lượt thuê.
+
+- Người dùng duyệt phép kiểm chứng riêng ở quỹ 40%, nơi lợi thế mô phỏng đã lặp lại trên tập toán độc lập. So DEER với cùng bộ ước lượng trên 500 câu MATH-500, ba seed mỗi phương pháp, tính G3 theo cùng tiêu chí. Cấu hình và checkpoint của quỹ 40% có đường dẫn riêng.

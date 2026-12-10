@@ -1,0 +1,3 @@
+extends: e5_branch_priority.yaml
+name: e5_online_branch_priority_40
+alphas: [0.4]
