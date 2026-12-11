@@ -280,6 +280,10 @@ function render() {
       button.dataset.round = Number.isFinite(target) ? target : Math.min(...rounds);
     }
   }
+  const explanation = $("decision-explanation");
+  explanation.hidden = !detailed || selectedQuestion !== "Câu 5" || seed.seed !== 0
+    || data.source !== "20261211-100654_online-demo_gpu_replay_26ad7797aa9c";
+  if (explanation.hidden) explanation.open = false;
   $("coverage").textContent = detailed
     ? "Văn bản, quyết định và số liệu cập nhật theo từng vòng của log GPU."
     : "Bản ghi này có thời gian GPU theo vòng và kết quả cuối. Mở log chi tiết để xem đoạn sinh và quyết định cấp token.";
@@ -393,6 +397,9 @@ $("next").addEventListener("click", () => seek(step + 1));
 $("end").addEventListener("click", () => seek(length()));
 $("shortage").addEventListener("click", () => seek(shortageRound()));
 $("follow-question").addEventListener("change", (event) => focusQuestion(event.target.value));
+for (const button of document.querySelectorAll("[data-explanation-round]")) {
+  button.addEventListener("click", () => seek(Number(button.dataset.explanationRound)));
+}
 for (const name of ["cut", "grant", "stop"]) {
   $(`jump-${name}`).addEventListener("click", (event) => seek(Number(event.currentTarget.dataset.round)));
 }

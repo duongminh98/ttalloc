@@ -97,3 +97,12 @@ mark { color: #473004; background: #ffdf86; border-radius: 3px; padding-inline: 
 .state.done { background: #e0f3eb; color: #07573d; }
 .question-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 .question-actions button { font-size: .83rem; padding: 6px 9px; }
+.explanation { grid-column: 1 / -1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #f4f7fc; }
+.explanation summary { cursor: pointer; font-weight: 700; }
+.explanation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
+.explanation-grid h3 { font-size: .9rem; }
+.explanation-grid p { font-size: .88rem; }
+.explanation-grid button { font-size: .8rem; padding: 5px 8px; margin: 0 4px 4px 0; }
+@media (max-width: 700px) {
+  .explanation-grid { grid-template-columns: 1fr; }
+}

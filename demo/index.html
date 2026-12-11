@@ -57,6 +57,27 @@
           <button id="jump-grant" type="button">Đến lần cấp tiếp</button>
           <button id="jump-stop" type="button">Đến lúc dừng giải</button>
         </div>
+        <details id="decision-explanation" class="explanation" hidden>
+          <summary>Vì sao hai bên quyết định khác nhau?</summary>
+          <div class="explanation-grid">
+            <div>
+              <h3>DEER · Vòng 9</h3>
+              <p>Câu 5 thỏa điều kiện dừng của DEER. Hạn mức theo câu vẫn đủ cho một đoạn và quỹ còn cấp được
+                là 5.922 token. DEER xin 0 token, dừng giải và chốt đáp án sai.</p>
+              <button type="button" data-explanation-round="9">Xem DEER dừng</button>
+            </div>
+            <div>
+              <h3>Phương pháp thích ứng · Vòng 12</h3>
+              <p>Ở lượt giải này, Câu 5 vẫn muốn tiếp tục. Ba câu cùng xin 1.024 token, trong khi còn 2.492 token
+                có thể cấp. Câu 5 xếp thứ hai, sau Câu 2 và trước Câu 3, nên được cấp đủ 1.024 token.
+                Phương pháp thích ứng chốt đáp án đúng ở vòng 13.</p>
+              <button type="button" data-explanation-round="12">Xem cấp token</button>
+              <button type="button" data-explanation-round="13">Xem kết quả chấm</button>
+            </div>
+          </div>
+          <p class="note">Hai quyết định đến từ hai lượt sinh riêng. Phương pháp thích ứng giữ quy tắc dừng
+            của DEER và xếp hạng các câu vẫn muốn giải tiếp khi quỹ thiếu.</p>
+        </details>
       </section>
       <div class="panels" id="panels"></div>
       <details class="source">
