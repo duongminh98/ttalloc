@@ -65,3 +65,4 @@ Mỗi lần chạy bất kỳ lệnh nào trên `test_*`, hoặc khóa một c�
 | 2026-12-10T04:48:27+00:00 | lock e5_online_branch_priority | test_main | f1b8b7d5a17a | — | configs/locked/e5_online_branch_priority.yaml |
 | 2026-12-10T17:14:31+00:00 | lock e5_online_branch_priority_40 | test_main | 21e79755f1ef | — | configs/locked/e5_online_branch_priority_40.yaml |
 | 2026-12-10T20:55:41+00:00 | eval-test e5_online_branch_priority_40 | test_main | 21e79755f1ef | Dương Tuấn Minh | runs/20261210-174132_eval-test-e5_online_branch_priority_40_21e79755f1ef |
+| 2026-12-11T07:54:47+00:00 | eval-test e5_online_branch_priority | test_main | f1b8b7d5a17a | Dương Tuấn Minh | runs/20261211-054511_eval-test-e5_online_branch_priority_f1b8b7d5a17a |

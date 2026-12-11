@@ -1,5 +1,7 @@
 # Tiến độ
 
+**Hoàn tất E5 ở quỹ 50%.** Đã xác minh đủ sáu checkpoint và 3.000 kết quả trên MATH-500. Bộ ước lượng đạt 85,13%, DEER đạt 85,13%. G3 không đạt. Máy GPU đã thu hồi, đợt chạy tiếp dùng khoảng 0,517 USD. [Báo cáo E5 và G3](ket-qua-e5-quy-50.md)
+
 **Hoàn tất E5 ở quỹ 40%.** Đã xác minh đủ sáu checkpoint và 3.000 kết quả trên MATH-500. Bộ ước lượng đạt 81,93%, DEER đạt 77,67%. G3 không đạt. Máy GPU đã thu hồi, số dư giảm khoảng 0,756 USD. [Báo cáo E5 và G3](ket-qua-e5-quy-40.md)
 
 **Chuẩn bị E5 ở quỹ 40%.** Đã khóa phép kiểm chứng riêng trên MATH-500, hai phương pháp và ba seed mỗi phương pháp. Mã băm `21e79755f1ef`. Ba lượt trước ở quỹ 50% đã được xác nhận qua checksum và lưu riêng. [Cấu hình quỹ 40%](../configs/locked/e5_online_branch_priority_40.yaml)
