@@ -8,7 +8,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 DEMO = Path(__file__).resolve().parent
-ASSETS = ("index.html", "style.css", "app.js", "README.md")
+ASSETS = ("index.html", "style.css", "app.js", "README.md", "replay-data.js")
 
 
 def package(out: Path, replay: Path) -> None:
@@ -17,7 +17,7 @@ def package(out: Path, replay: Path) -> None:
         raise ValueError("Cần log GPU theo định dạng demo ở quỹ 40%")
     for seed in data["seeds"]:
         if [run["method"] for run in seed["runs"]] != ["B2", "branch_six"]:
-            raise ValueError("Log phải chứa cả DEER và bộ ước lượng")
+            raise ValueError("Log phải chứa cả DEER và Phương pháp thích ứng")
         for run in seed["runs"]:
             rounds = run["rounds"]
             if not rounds or not all("decisions" in frame and "segments" in frame for frame in rounds):
@@ -25,11 +25,10 @@ def package(out: Path, replay: Path) -> None:
     if not data["seeds"]:
         raise ValueError("Log GPU chưa có seed")
     detail = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    benchmark = (DEMO / "replay-data.js").read_text(encoding="utf-8")
     with ZipFile(out, "w", compression=ZIP_DEFLATED) as bundle:
         for name in ASSETS:
             bundle.write(DEMO / name, name)
-        bundle.writestr("replay-data.js", benchmark + f"\nglobalThis.defaultDetailedReplay = {detail};\n")
+        bundle.writestr("replay-detail.js", f"globalThis.defaultDetailedReplay = {detail};\n")
         bundle.writestr("demo-replay.json", detail + "\n")
 
 

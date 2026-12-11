@@ -1,8 +1,8 @@
 # Phát lại GPU
 
-Mở `index.html` hoặc chạy `python -m http.server --directory demo 4173` từ gốc dự án. Bản có sẵn phát lại thời gian GPU theo vòng và chọn được ba seed của thí nghiệm MATH-500 ở quỹ 40%. Bảng kết quả dùng số liệu đã xác minh của sáu lượt. Tệp mặc định chứa thống kê từng vòng và số tổng hợp, đã bỏ ID câu hỏi.
+Sau khi pull `main`, mở `demo/index.html`. Trang nạp sẵn log GPU ở quỹ 40% của DEER và Phương pháp thích ứng trên cùng tám câu, kèm nguyên văn đề bài, đoạn sinh và quyết định cấp token theo vòng. Demo mở ở **Câu 5** với mục **Vì sao hai bên quyết định khác nhau?** ngay dưới đề. Tab **Kết quả 500 câu** dùng số liệu đã xác minh của sáu lượt GPU.
 
-Để có đoạn văn bản, mốc chuyển ý, điểm ưu tiên và số token xin/cấp từng câu, ghi lô demo trên máy GPU đã có đầu vào xác thực và bộ ước lượng đã khóa.
+Để ghi một log khác, chạy trên máy GPU đã có đầu vào xác thực và bộ ước lượng đã khóa.
 
 ```bash
 ttalloc online run --exp configs/experiments/demo_gpu_replay.yaml --trace
