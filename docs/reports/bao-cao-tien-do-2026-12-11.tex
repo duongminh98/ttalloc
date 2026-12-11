@@ -1,0 +1,110 @@
+\documentclass[letterpaper]{article}
+\usepackage[letterpaper,left=74.7pt,right=71.2pt,top=35.5pt,bottom=42pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\usepackage{array,tabularx,booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,urlcolor=blue,pdftitle={Báo cáo tiến độ},pdfauthor={Dương Tuấn Minh}]{hyperref}
+\usepackage{enumitem}
+\urlstyle{same}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.13}
+\emergencystretch=1.3em
+\newcommand{\heading}[1]{\par\addvspace{8pt}{\fontsize{15}{18}\selectfont\bfseries #1\par}\vspace{2pt}}
+\newcommand{\subheading}[1]{\par\addvspace{6pt}{\bfseries #1\par}\vspace{1pt}}
+\newcommand{\purpose}[1]{\textbf{Mục đích.} #1\par}
+\newcommand{\note}[1]{{\fontsize{11.5}{14}\selectfont #1\par}}
+\newenvironment{results}[1]{\par\vspace{2pt}\fontsize{11.5}{14}\selectfont\noindent\tabularx{\linewidth}{@{}#1@{}}\toprule}{\bottomrule\endtabularx\par\vspace{1pt}}
+\begin{document}
+\fontsize{13}{17}\selectfont
+{\fontsize{20}{25}\selectfont Báo cáo tiến độ\par}
+Người thực hiện\enspace Dương Tuấn Minh\par
+Đề tài\enspace Phân bổ thích ứng tài nguyên suy luận cho mô hình suy luận lớn\par
+\textit{\textcolor[gray]{0.30}{(Adaptive Test-Time Compute Allocation for Large Reasoning Models)}}\par
+GitHub\enspace \url{https://github.com/duongminh98/ttalloc}
+
+\heading{1. Công việc đã thực hiện}
+Em đã kiểm chứng Phương pháp thích ứng trên một tập toán độc lập và hoàn tất so sánh với DEER khi Qwen3-1.7B sinh lời giải trực tiếp trên GPU. Em đối chiếu kết quả chạy thật với mô phỏng và hoàn thiện bản demo để xem quyết định cấp token và dừng giải ở từng câu.
+
+\heading{2. Nội dung đã hoàn thiện}
+\subheading{2.1. Kiểm chứng trên tập toán độc lập}
+\purpose{Em đánh giá trên một tập câu hỏi riêng để xem lợi thế ở quỹ 40\% có lặp lại ngoài tập kiểm tra chính hay không. Hai phương pháp dùng cùng 63 câu AIME và HMMT, với tám lượt giải đã ghi cho mỗi câu.}
+\begin{results}{X r r r}
+\textbf{Trần ngân sách} & \textbf{DEER} & \textbf{Phương pháp thích ứng} & \textbf{Chênh lệch}\\
+\midrule
+30\% & 18,98\% & 19,21\% & +0,24 điểm \%\\
+40\% & 22,68\% & 23,25\% & +0,57 điểm \%\\
+50\% & 24,39\% & 24,37\% & −0,02 điểm \%\\
+\end{results}
+\note{\textbf{Nhận xét.} Mức tăng quan sát được ở quỹ 40\% lặp lại trên tập độc lập trong mô phỏng. Hai phương pháp gần ngang nhau ở quỹ 50\%.}
+
+\subheading{2.2. So sánh khi sinh lời giải trực tiếp trên GPU}
+\purpose{Em cho hai phương pháp giải cùng 500 câu MATH-500 dưới cùng trần token để đo độ chính xác và chi phí token khi vận hành. Mỗi phương pháp chạy ba seed ở mỗi mức quỹ.}
+\begin{results}{X r r r r}
+& \multicolumn{2}{c}{\textbf{Độ chính xác}} & \multicolumn{2}{c}{\textbf{Token thực dùng}}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Trần ngân sách} & \textbf{DEER} & \textbf{Phương pháp thích ứng} & \textbf{DEER} & \textbf{Phương pháp thích ứng}\\
+\midrule
+40\% & 77,67\% & 81,93\% & 959.678 & 959.610\\
+50\% & 85,13\% & 85,13\% & 1.180.452 & 1.163.099\\
+\end{results}
+\note{Token thực dùng là trung bình trên một lượt 500 câu, gồm suy luận, thăm dò và trả lời.}
+\note{\textbf{Nhận xét.} Ở quỹ 40\%, Phương pháp thích ứng cao hơn 4,27 điểm phần trăm với lượng token gần bằng nhau. Ở quỹ 50\%, hai phương pháp cùng đúng 1.277 trên 1.500 lượt câu.}
+
+\newpage
+\fontsize{12.5}{15}\selectfont
+\setlength{\parskip}{3pt}
+\subheading{2.3. Đối chiếu mô phỏng với chạy thật}
+\purpose{Em đối chiếu trên cùng lô và cùng trần token để biết mô phỏng dự báo độ chính xác khi triển khai sát tới đâu.}
+\begin{results}{X r r r r}
+& \multicolumn{2}{c}{\textbf{DEER}} & \multicolumn{2}{c}{\textbf{Phương pháp thích ứng}}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Trần ngân sách} & \textbf{Mô phỏng} & \textbf{Chạy thật} & \textbf{Mô phỏng} & \textbf{Chạy thật}\\
+\midrule
+40\% & 74,93\% & 77,67\% & 77,77\% & 81,93\%\\
+50\% & 83,22\% & 85,13\% & 83,31\% & 85,13\%\\
+\end{results}
+\note{\textbf{Nhận xét.} Trong cả bốn phép đối chiếu, độ chính xác chạy thật cao hơn trung bình mô phỏng. Chênh lệch lớn nhất là 4,16 điểm phần trăm với Phương pháp thích ứng ở quỹ 40\%.}
+
+\subheading{2.4. Hoàn thiện demo phát lại log GPU}
+\purpose{Em ghi và phát lại cùng một lô tám câu để minh họa cách hai phương pháp cắt đoạn, cấp tiếp token và dừng giải. Người xem có thể mở đề bài, theo dõi lời giải đã sinh và tua đến từng quyết định.}
+\begin{results}{X r r r r}
+& \multicolumn{2}{c}{\textbf{DEER}} & \multicolumn{2}{c}{\textbf{Phương pháp thích ứng}}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Ví dụ} & \textbf{Kết quả} & \textbf{Token suy luận} & \textbf{Kết quả} & \textbf{Token suy luận}\\
+\midrule
+Câu 4 & Sai & 4.916 & Đúng & 2.946\\
+Câu 5 & Sai & 3.136 & Đúng & 4.340\\
+\end{results}
+\note{\textbf{Nhận xét.} Câu 4 được giải đúng với ít token suy luận hơn. Ở Câu 5, Phương pháp thích ứng cấp thêm một đoạn tối đa 1.024 token ở vòng 12 và chốt đáp án đúng ở vòng 13. Các ví dụ dùng để minh họa diễn biến của từng lượt.}
+
+\heading{3. Kết quả chạy thử}
+\begin{results}{X r}
+\textbf{Phạm vi} & \textbf{Kết quả}\\
+\midrule
+Tập toán độc lập & 63 câu, 504 lời giải đã ghi\\
+Chạy trực tiếp trên MATH-500 & 12 lượt, 6.000 lượt câu được chấm\\
+Kiểm tra trần token trên MATH-500 & 12/12 lượt trong trần\\
+Demo theo dõi quyết định từng câu & 8 câu, mỗi phương pháp một lượt\\
+\end{results}
+
+\newpage
+\fontsize{13}{17}\selectfont
+\setlength{\parskip}{4pt}
+\heading{4. Nhận xét về kết quả}
+\textbf{Hiệu quả ở quỹ 40\%.} Với cùng trần token, Phương pháp thích ứng trả lời đúng 1.229 trên 1.500 lượt câu. DEER trả lời đúng 1.165 lượt. Chênh lệch ròng 64 lượt câu đúng xuất hiện trong điều kiện lượng token sử dụng trung bình gần bằng nhau. Phương pháp thích ứng có độ chính xác cao hơn DEER ở cả ba seed tại mức quỹ này.
+
+\textbf{Kết quả ở quỹ 50\%.} Hai phương pháp đạt cùng độ chính xác 85,13\%. Kết quả tại hai mức quỹ cho thấy lợi thế về độ chính xác quan sát được phụ thuộc vào trần token. Đây là phạm vi kết luận của các lần chạy trên MATH-500.
+
+\textbf{Độ khớp của mô phỏng.} Mô phỏng dự báo thấp hơn độ chính xác chạy thật tại cả hai mức quỹ đã đo. Các kết quả chạy thật được dùng làm căn cứ chính để đánh giá hiệu quả khi triển khai. Kết quả mô phỏng bổ sung góc nhìn về nhiều mức quỹ và về tập toán độc lập.
+
+\heading{5. Kế hoạch tiếp theo}
+\begin{itemize}[leftmargin=1.4em,topsep=3pt,itemsep=3pt,parsep=0pt]
+\item Hoàn tất đề tài trong phạm vi đã thực hiện. Chốt phiên bản phương pháp, mã nguồn, bảng kết quả và demo dùng để trình bày.
+\item Bắt đầu viết báo cáo tổng kết. Trình bày bài toán, phương pháp phân bổ token, thiết kế đánh giá, kết quả mô phỏng và kết quả chạy thật trên GPU.
+\item Hoàn thiện hình, bảng và phần thảo luận về phạm vi kết luận. Rà lại số liệu trong báo cáo và chuẩn bị demo cho buổi trình bày.
+\end{itemize}
+\end{document}
