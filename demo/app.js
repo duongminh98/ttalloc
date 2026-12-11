@@ -22,6 +22,7 @@ let step = 0;
 let timer = null;
 let openedSegment = new Set();
 let selectedQuestion = null;
+let comparedSeed = null;
 
 function el(tag, value = "", className = "") {
   const node = document.createElement(tag);
@@ -98,6 +99,65 @@ function questionIds() {
   const ids = selectedSeed().runs.flatMap((run) => run.rounds
     .flatMap((frame) => (frame.decisions ?? []).map((decision) => decision.qid)));
   return [...new Set(ids)].sort((left, right) => left.localeCompare(right, "vi", { numeric: true }));
+}
+
+function questionOutcomes(run) {
+  const tokens = new Map();
+  const outcomes = new Map();
+  for (const [index, frame] of run.rounds.entries()) {
+    for (const segment of frame.segments) {
+      tokens.set(segment.qid, (tokens.get(segment.qid) ?? 0) + segment.tokens);
+    }
+    for (const answer of frame.completed) {
+      outcomes.set(answer.qid, { correct: answer.correct, round: index + 1, tokens: tokens.get(answer.qid) ?? 0 });
+    }
+  }
+  return outcomes;
+}
+
+function renderImpact(seed, ids) {
+  const panel = $("impact");
+  panel.hidden = !ids.length;
+  if (!ids.length || comparedSeed === seed) return;
+  comparedSeed = seed;
+  panel.open = false;
+  const [deer, adaptive] = seed.runs;
+  const [left, right] = seed.runs.map(questionOutcomes);
+  const paired = ids.filter((id) => left.has(id) && right.has(id));
+  const gains = paired.filter((id) => !left.get(id).correct && right.get(id).correct);
+  const losses = paired.filter((id) => left.get(id).correct && !right.get(id).correct);
+  const notablyChanged = new Set([...gains, ...losses]);
+  $("impact-title").textContent = `So sánh lô demo · Câu đúng DEER ${deer.correct}/${data.questions} · Phương pháp thích ứng ${adaptive.correct}/${data.questions}`;
+  const metrics = el("div", "", "metrics");
+  metrics.append(
+    metric("Chỉ DEER đúng", fmt(losses.length)),
+    metric("Chỉ Phương pháp thích ứng đúng", fmt(gains.length)),
+    metric("Tổng token DEER", fmt(deer.spent)),
+    metric("Tổng token Phương pháp thích ứng", fmt(adaptive.spent)),
+  );
+  function cell(id, result, method) {
+    const item = el("div");
+    const jump = el("button", `${result.correct ? "Đúng" : "Sai"} · Vòng ${result.round}`, "row-question");
+    jump.type = "button";
+    jump.setAttribute("aria-label", `Xem ${id}, ${method}, vòng ${result.round}`);
+    jump.addEventListener("click", () => {
+      selectedQuestion = id;
+      seek(result.round);
+      $("question-title").scrollIntoView({ block: "start" });
+    });
+    item.append(jump, el("small", `${fmt(result.tokens)} token suy luận`));
+    return item;
+  }
+  const rows = [...paired].sort((a, b) => Number(notablyChanged.has(b)) - Number(notablyChanged.has(a))).map((id) => {
+    const a = left.get(id);
+    const b = right.get(id);
+    const delta = b.tokens - a.tokens;
+    return [id, cell(id, a, methodNames.B2), cell(id, b, methodNames.branch_six),
+      `${delta > 0 ? "+" : ""}${fmt(delta)}`];
+  });
+  $("impact-content").replaceChildren(metrics,
+    table(["Câu", "DEER", "Phương pháp thích ứng", "Chênh token suy luận"], rows),
+    el("p", "Bấm kết quả để tua đến vòng câu được chấm. Chênh token tính theo Phương pháp thích ứng trừ DEER.", "note"));
 }
 
 function focusQuestion(qid) {
@@ -260,6 +320,7 @@ function render() {
   $("shortage").hidden = !shortage;
   const detailed = seed.runs.every((run) => run.rounds.every((frame) => "decisions" in frame));
   const ids = detailed ? questionIds() : [];
+  renderImpact(seed, ids);
   $("question").hidden = !detailed;
   if (detailed) {
     if (!ids.includes(selectedQuestion)) selectedQuestion = ids[0];

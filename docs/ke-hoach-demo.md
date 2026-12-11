@@ -16,7 +16,7 @@
 
 Demo dùng tám câu xác thực, cùng seed và quỹ 25.569 token cho mỗi phương pháp. Khi mở gói đã đóng, **Câu 5** được chọn sẵn. Dùng **Đến lần cắt đoạn**, **Đến lần cấp tiếp** và **Đến lúc dừng giải** để đối chiếu hai cột. DEER dừng Câu 5 ở vòng 9 và trả lời sai. Phương pháp thích ứng cấp thêm 1.024 token ở vòng 12 rồi trả lời đúng ở vòng 13. Mở **Vì sao hai bên quyết định khác nhau?** để đối chiếu việc DEER dừng theo quy tắc và cách Phương pháp thích ứng xếp Câu 5 thứ hai khi ba câu cùng xin thêm token. Ba nút trong phần giải thích tua trực tiếp tới vòng 9, 12 và 13.
 
-DEER đúng 4/8 câu và dùng 25.279 token. Phương pháp thích ứng đúng 6/8 câu và dùng 25.529 token. Lô tám câu phục vụ trình diễn. Số liệu trên 500 câu được đặt ở tab riêng.
+DEER đúng 4/8 câu và dùng 25.279 token. Phương pháp thích ứng đúng 6/8 câu và dùng 25.529 token. Mở **So sánh lô demo** để đối chiếu hai câu đổi từ sai sang đúng. Câu 5 dùng 4.340 so với 3.136 token suy luận. Câu 4 dùng 2.946 so với 4.916 token suy luận. Bấm vào một kết quả để xem lại vòng câu dừng và được chấm. Lô tám câu phục vụ trình diễn. Số liệu trên 500 câu được đặt ở tab riêng.
 
 ## Bố cục màn hình
 

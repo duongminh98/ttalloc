@@ -2,6 +2,8 @@
 
 Sau khi pull `main`, mở `demo/index.html`. Trang nạp sẵn log GPU ở quỹ 40% của DEER và Phương pháp thích ứng trên cùng tám câu, kèm nguyên văn đề bài, đoạn sinh và quyết định cấp token theo vòng. Demo mở ở **Câu 5** với mục **Vì sao hai bên quyết định khác nhau?** ngay dưới đề. Tab **Kết quả 500 câu** dùng số liệu đã xác minh của sáu lượt GPU.
 
+Mở **So sánh lô demo** để xem kết quả từng câu, vòng dừng và token suy luận của hai phương pháp. Bấm ô đúng/sai để tua trực tiếp đến vòng câu được chấm.
+
 Để ghi một log khác, chạy trên máy GPU đã có đầu vào xác thực và bộ ước lượng đã khóa.
 
 ```bash
