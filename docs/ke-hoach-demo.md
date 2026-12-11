@@ -30,10 +30,10 @@ C  Dừng vì thiếu quỹ            C  Được cấp thêm
 
 Bố cục trên minh họa giao diện. Khi phát, mỗi cột tiến theo đúng thứ tự vòng trong log của phương pháp đó. Nếu một bên hoàn thành sớm hơn, cột đó giữ kết quả cuối. Quỹ đã dùng và phần còn cấp được hiển thị riêng để người xem thấy phần dự trữ cho thăm dò và trả lời.
 
-## Dữ liệu cần chuẩn bị
+## Trang demo và dữ liệu
 
-1. Bổ sung ghi sự kiện ở hai điểm trong runner. Sau khi cấp quỹ, lưu câu hỏi, số token xin thêm, số được cấp, lý do và điểm xếp hạng nếu có. Sau khi sinh đoạn, lưu token thực dùng, trạng thái mới và kết quả chấm khi câu kết thúc.
+1. Ghi log với `ttalloc online run --trace`. Sau khi cấp quỹ, runner lưu số token xin thêm, số được cấp, lý do và điểm ưu tiên nếu có. Sau khi sinh đoạn, log lưu văn bản, số token thực sinh, mốc chuyển ý hoặc điểm kết thúc, số token suy luận, thăm dò và trả lời.
 2. Chạy lô demo một lần cho mỗi phương pháp trên cùng GPU. Chọn trước một vòng thiếu quỹ có quyết định khác nhau và lưu vị trí đó trong log để nút **Đến vòng thiếu quỹ** mở đúng ví dụ. Các tệp tổng hợp hiện có cung cấp số liệu cho bảng 500 câu. Phần phát từng quyết định cần log chi tiết của lô demo.
-3. Dựng ứng dụng web đọc hai tệp log đã xuất và bảng kết quả GPU. Gói dữ liệu cùng trang để có thể mở trên máy trình chiếu. Kiểm tra các nút phát và tua vòng, tổng token và kết quả cuối khớp với log, rồi tập dượt toàn bộ kịch bản.
+3. Mở [trang demo](../demo/index.html) và nạp tệp chi tiết bằng **Mở log GPU**. Trang đi kèm đã có thời gian theo vòng và bảng kết quả 500 câu. Khi nạp log chi tiết, chọn một câu để xem văn bản tăng dần ở cả hai cột và tua cùng số liệu từng vòng. [Hướng dẫn ghi và xuất log](../demo/README.md)
 
 **Câu chốt.** “Ta vừa xem lại cách hai phương pháp chia cùng một quỹ token trong các lượt chạy GPU. Trên 500 câu MATH-500 ở quỹ 40%, bộ ước lượng đạt 81,93%, so với 77,67% của DEER.”

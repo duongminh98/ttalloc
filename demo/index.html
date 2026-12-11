@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Phát lại phân bổ token</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="replay-data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">QWEN3-1.7B <span>·</span> <span id="gpu"></span></p>
+        <h1>Phát lại phân bổ token</h1>
+        <p class="subtitle" id="subtitle"></p>
+      </div>
+      <label class="file-button">
+        Mở log GPU
+        <input id="file" type="file" accept=".json,application/json">
+      </label>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="message" role="status" hidden></p>
+    <nav class="switcher" aria-label="Màn hình">
+      <button id="tab-replay" type="button" aria-pressed="true">Phát lại theo vòng</button>
+      <button id="tab-results" type="button" aria-pressed="false">Kết quả 500 câu</button>
+    </nav>
+    <section id="replay" aria-label="Phát lại">
+      <div class="transport">
+        <div class="toolbar">
+          <button id="play" type="button" class="primary">Phát</button>
+          <button id="back" type="button">Vòng trước</button>
+          <button id="next" type="button">Vòng tiếp</button>
+          <button id="shortage" type="button" hidden>Đến vòng thiếu quỹ</button>
+          <button id="end" type="button">Đến kết quả</button>
+          <label class="select">Seed <select id="seed"></select></label>
+          <label class="select">Tốc độ
+            <select id="speed">
+              <option value="1500">0,5×</option><option value="750" selected>1×</option>
+              <option value="375">2×</option><option value="188">4×</option>
+            </select>
+          </label>
+        </div>
+        <label class="seek" for="seek"><span id="round-text"></span><input id="seek" type="range" min="0" value="0"></label>
+      </div>
+      <p id="coverage" class="note"></p>
+      <div class="panels" id="panels"></div>
+      <details class="source">
+        <summary>Nguồn dữ liệu</summary>
+        <p id="source"></p>
+      </details>
+    </section>
+    <section id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Kết quả GPU ở quỹ 40%</h2>
+      <p class="note">500 câu MATH-500 · 3 seed cho mỗi phương pháp · 959.799 token mỗi lượt</p>
+      <div class="panels" id="summary"></div>
+      <div class="result-table">
+        <table>
+          <thead><tr><th>Seed</th><th>DEER</th><th>Bộ ước lượng</th><th>Chênh lệch</th></tr></thead>
+          <tbody id="scores"></tbody>
+        </table>
+      </div>
+      <p><a href="https://github.com/duongminh98/ttalloc/blob/main/docs/ket-qua-e5-quy-40.md">Báo cáo số liệu GPU</a></p>
+    </section>
+  </main>
+</body>
+</html>

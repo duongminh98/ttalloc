@@ -183,3 +183,23 @@ def test_online_resumes_after_completed_seed_pair(
     pq = pd.read_parquet(run / "per_question.parquet")
     assert len(pq) == 4 * len(world.questions)
     assert not pq.duplicated(["method", "seed", "qid"]).any()
+
+
+def test_demo_trace_tracks_gpu_source_segments(world: Any) -> None:
+    source = world.source()
+    cfg = world.cfg
+    c_ans, c_probe = source.c_ans_max(), source.c_probe_max()
+    b_max = cfg.log.l_log - c_ans
+    policy, provider = _policies(world, c_ans, c_probe, b_max)["B2"]
+    rc = RunnerCfg(b_max, cfg.guard.min_segment, c_ans, c_probe, cfg.dp.b_min, cfg.run_seed, cfg.features.k)
+    keys = [TraceKey(qid, 0) for qid in world.questions]
+    trace: list[dict[str, Any]] = []
+    result = run_batch(keys, policy, source, provider, rc, 10**6, on_trace=trace.append, trace_text=source.segment_text)
+
+    assert len(trace) == len(result.rounds)
+    assert trace[-1]["spent_after"] == result.spent.total
+    assert trace[-1]["costs_after"] == result.spent.as_dict()
+    assert {item["qid"] for frame in trace for item in frame["completed"]} == set(world.questions)
+    generated = [segment for frame in trace for segment in frame["segments"]]
+    assert sum(segment["tokens"] for segment in generated) == result.spent.think
+    assert any(segment["kind"] == "marker" and segment["text"] for segment in generated)

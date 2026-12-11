@@ -886,15 +886,18 @@ def eval_test(
 
 
 @online_app.command("run")
-def online_run(exp: Exp = None, sets: Sets = None) -> None:
+def online_run(
+    exp: Exp = None, sets: Sets = None,
+    trace: Annotated[bool, typer.Option(help="Ghi quyết định cấp token theo vòng để phát lại.")] = False,
+) -> None:
     """Chạy thật trên val (thử nghiệm); lưới E5 trên test_main chạy qua eval-test (P4, bước chạy 1)."""
     cfg = _cfg(exp, sets)
     for s in cfg.splits:
         _refuse_test(s, "online run")
-    _online(cfg, "online")
+    _online(cfg, "online", trace=trace)
 
 
-def _online(cfg: Any, prefix: str, checkpoint: Path | None = None) -> Path:
+def _online(cfg: Any, prefix: str, checkpoint: Path | None = None, *, trace: bool = False) -> Path:
     from ttalloc.baseline.checkpoint import read_payload
     from ttalloc.context import load_split_questions, model_context, prompt_ids_for
     from ttalloc.online.run import run_online
@@ -938,6 +941,7 @@ def _online(cfg: Any, prefix: str, checkpoint: Path | None = None) -> Path:
         env.cfg, ctx, gen, env, pids, d, m_active, hit_rate=gen.prefix_cache_hit_rate, log=_echo,
         reset_prefix_cache=gen.reset_prefix_cache if compare_branch and cfg.engine.enable_prefix_caching else None,
         checkpoint=checkpoint,
+        trace=trace,
     )
     s["gpu"] = gpu_info()
     _write_json(d / "summary.json", s)

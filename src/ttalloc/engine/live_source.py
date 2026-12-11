@@ -232,6 +232,10 @@ class LiveSource:
     def advance(self, reqs: list[AdvanceRequest]) -> list[SegmentResult]:
         return self._drive([self._advance_job(self.chains[r.key], r) for r in reqs])
 
+    def segment_text(self, segment: SegmentResult) -> str:
+        start = segment.gen_end - segment.n_new_tokens
+        return self.codec.decode(self.chains[segment.key].chain[start:segment.gen_end])
+
     def probe(self, keys: list[TraceKey]) -> list[ProbeResult]:
         return self._drive([self._probe_job(self.chains[k]) for k in keys])
 

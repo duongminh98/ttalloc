@@ -20,6 +20,7 @@ from ttalloc.types import (
     Policy,
     QuestionState,
     RhoProvider,
+    SegmentResult,
     SegmentSource,
     TraceKey,
 )
@@ -74,6 +75,8 @@ def run_batch(
     budget: int,
     grade_fn: GradeFn | None = None,
     on_round: Callable[[dict[str, Any]], None] | None = None,
+    on_trace: Callable[[dict[str, Any]], None] | None = None,
+    trace_text: Callable[[SegmentResult], str] | None = None,
 ) -> BatchResult:
     if len(set(keys)) != len(keys):
         raise ValueError("khóa trùng trong lô")
@@ -139,8 +142,31 @@ def run_batch(
                 rho_provider.fill(rest)
             dec |= policy.decide(rest, pool)
         fresh.clear()
+        proposed = dec
         dec, allot = guard(dec, states, pool, policy.uses_probes, rc.b_max, rc.min_segment, rc.c_probe_max, rc.run_seed)
         t1 = time.perf_counter()
+        if on_trace is not None:
+            before = pool.available()
+            reserve = pool.reserve()
+            n_finished = len(outcomes)
+            decisions = []
+            for state in states:
+                key = state.key
+                want = proposed[key]
+                granted = allot[key][1] if key in allot else 0
+                if granted:
+                    reason = "funded"
+                elif want.action == "stop":
+                    reason = "policy"
+                elif min(want.max_tokens, rc.b_max - state.gen_end) < rc.min_segment:
+                    reason = "cap"
+                else:
+                    reason = "budget"
+                decisions.append({
+                    "qid": key.qid, "requested": want.max_tokens, "granted": granted,
+                    "reason": reason,
+                    "priority": state.rho if state.rho is not None and math.isfinite(state.rho) else None,
+                })
         stops = [s.key for s in states if dec[s.key].action == "stop"]
         if stops:
             finalize(source.answer(stops))
@@ -151,6 +177,12 @@ def run_batch(
                 raise AssertionError(f"{r.key}: đoạn sinh {r.n_new_tokens} token > hạn mức {allot[r.key][1]}")
             pool.charge("think", r.n_new_tokens)
             active[r.key].apply(r)
+        if on_trace is not None:
+            segments = [
+                {"qid": r.key.qid, "kind": r.kind, "marker": r.marker, "tokens": r.n_new_tokens,
+                 "text": trace_text(r) if trace_text is not None else ""}
+                for r in segs
+            ]
         t3 = time.perf_counter()
         ended = [r.key for r in segs if r.kind in ("natural_end", "eos", "truncated")]
         for r in segs:
@@ -184,6 +216,19 @@ def run_batch(
         rounds.append(info)
         if on_round:
             on_round(info)
+        if on_trace is not None:
+            on_trace({
+                "round": info["round"],
+                "available_before": before,
+                "reserved_before": reserve,
+                "spent_after": pool.spent.total,
+                "costs_after": pool.spent.as_dict(),
+                "decisions": decisions,
+                "segments": segments,
+                "completed": [
+                    {"qid": outcome.key.qid, "correct": outcome.correct} for outcome in outcomes[n_finished:]
+                ],
+            })
     if len(outcomes) != len(keys):
         raise AssertionError(f"I3: {len(outcomes)} câu trả lời cho {len(keys)} câu")
     return BatchResult(outcomes=outcomes, spent=pool.spent, budget=budget, rounds=rounds)

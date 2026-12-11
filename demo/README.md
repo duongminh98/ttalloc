@@ -1,0 +1,14 @@
+# Phát lại GPU
+
+Mở `index.html` hoặc chạy `python -m http.server --directory demo 4173` từ gốc dự án. Bản có sẵn phát lại thời gian GPU theo vòng và chọn được ba seed của thí nghiệm MATH-500 ở quỹ 40%. Bảng kết quả dùng số liệu đã xác minh của sáu lượt. Tệp mặc định chứa thống kê từng vòng và số tổng hợp, đã bỏ ID câu hỏi.
+
+Để có đoạn văn bản, mốc chuyển ý, điểm ưu tiên và số token xin/cấp từng câu, ghi lô demo trên máy GPU đã có đầu vào xác thực và bộ ước lượng đã khóa.
+
+```bash
+ttalloc online run --exp configs/experiments/demo_gpu_replay.yaml --trace
+python demo/export.py runs/<thu-muc-chay> /tmp/demo-replay.json
+```
+
+Mở `demo-replay.json` bằng nút **Mở log GPU**. Khi dùng Vast, job `p4_branch_val` nhận `TTALLOC_P4_DEMO_TRACE=1` để ghi lô tám câu và xuất tệp. Màn hình **Kết quả 500 câu** luôn dùng dữ liệu benchmark đi kèm.
+
+[Luồng trình bày](../docs/ke-hoach-demo.md)

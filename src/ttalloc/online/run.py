@@ -69,6 +69,7 @@ def run_online(
     log: Callable[[str], None] = print,
     reset_prefix_cache: Callable[[], None] | None = None,
     checkpoint: Path | None = None,
+    trace: bool = False,
 ) -> dict[str, Any]:
     qs = list(env.questions.values())
     qids = build_batch(qs, cfg.batch, np.random.default_rng(cfg.batch.seed))
@@ -78,6 +79,7 @@ def run_online(
     timing: list[dict[str, Any]] = []
     cells: list[dict[str, Any]] = []
     sim_ref: list[dict[str, Any]] = []
+    traces: list[dict[str, Any]] = []
     identity = {
         "config": config_hash(cfg), "split": env.split, "qids": qids, "max_active": max_active, "c_full": c_full,
     }
@@ -164,9 +166,14 @@ def run_online(
             pol, prov, b_max = env.make(m_live, allowance)
             rc = dataclasses.replace(env.runner_cfg(b_max), max_active=max_active)
             timer = RoundTimer(hit_rate=hit_rate)
+            decision_rounds: list[dict[str, Any]] = []
             t0 = time.time()
-            res = run_batch(keys, pol, src, prov, rc, budget, on_round=timer)
+            res = run_batch(keys, pol, src, prov, rc, budget, on_round=timer,
+                            on_trace=decision_rounds.append if trace else None,
+                            trace_text=src.segment_text if trace else None)
             wall = time.time() - t0
+            if trace:
+                traces.append({"alpha": alpha, "method": m.id, "seed": seed, "rounds": decision_rounds})
             d = Draw(seed, keys, budget, c_full)
             seed_rows = outcome_rows(env, m, alpha, d, res, bname)
             seed_timing = [{**r, "alpha": alpha, "method": m.id, "seed": seed} for r in timer.rows]
@@ -215,4 +222,6 @@ def run_online(
         "known_sim_live_gaps": "PLAN mục 7.6",
     }
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    if trace:
+        (run_dir / "decision_trace.json").write_text(json.dumps(traces, ensure_ascii=False), encoding="utf-8")
     return summary

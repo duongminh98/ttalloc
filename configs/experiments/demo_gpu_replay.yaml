@@ -1,0 +1,5 @@
+extends: p4_branch_val_pilot.yaml
+name: demo_gpu_replay
+batch: {composition: all, n: 8, seed: 1}
+sim: {draws: 20}
+online: {calib_draws: 20}
