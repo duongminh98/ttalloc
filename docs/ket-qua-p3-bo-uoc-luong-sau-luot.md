@@ -1,6 +1,6 @@
-# Đánh giá bổ sung P3 với bộ ước lượng dùng nhãn sáu lượt
+# Đánh giá bổ sung P3 với Phương pháp thích ứng
 
-Bản được chấm giữ quy tắc dừng của DEER và dùng bộ ước lượng có hiệu chỉnh theo nhãn trung bình sáu lượt để ưu tiên các câu muốn giải tiếp khi thiếu quỹ. Mô hình chủ, lời nhắc, cách đếm token và tham số DEER giữ theo lần P3 trước. Đối chứng và ứng viên sử dụng cùng hạn mức mỗi câu tại mỗi quỹ, được hiệu chỉnh theo DEER gốc.
+Phương pháp thích ứng giữ quy tắc dừng của DEER và dùng bộ ước lượng có hiệu chỉnh theo nhãn trung bình sáu lượt để ưu tiên các câu muốn giải tiếp khi thiếu quỹ. Mô hình chủ, lời nhắc, cách đếm token và tham số DEER giữ theo lần P3 trước. Đối chứng và ứng viên sử dụng cùng hạn mức mỗi câu tại mỗi quỹ, được hiệu chỉnh theo DEER gốc.
 
 Cấu hình khóa ghi SHA-256 của các tệp thuộc ba mô hình dự đoán và của tệp hệ số hiệu chỉnh. Trước khi đánh giá, đã đối chiếu 12.800 kết quả xác thực với bản đã chạy trước đó, gồm điểm dừng, số token suy luận, số lần gợi đáp án và kết quả chấm. Các trường này khớp từng câu. Phép thử dùng cùng 560 câu, năm lượt giải đã ghi mỗi câu và 200 lần rút ghép cặp tại mỗi mức quỹ như lần P3 đầu tiên. Hai lần đánh giá dùng cùng snapshot của tập kiểm tra.
 
@@ -8,7 +8,7 @@ Việc đánh giá lại thực hiện theo xác nhận của người dùng. K�
 
 ## Độ chính xác và token
 
-| Quỹ (% của Full) | Độ chính xác DEER | Độ chính xác bản mới | Chênh lệch bản mới − DEER (điểm %) | Khoảng chênh lệch hiệu chỉnh (điểm %) | Token DEER | Token bản mới |
+| Quỹ (% của Full) | Độ chính xác DEER | Độ chính xác Phương pháp thích ứng | Chênh lệch Phương pháp thích ứng − DEER (điểm %) | Khoảng chênh lệch hiệu chỉnh (điểm %) | Token DEER | Token Phương pháp thích ứng |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 20% | 64,81% | 63,47% | −1,34 | [−3,26; +0,53] | 668.661 | 668.678 |
 | 30% | 72,86% | 73,42% | +0,56 | [−0,07; +1,29] | 1.003.119 | 1.003.130 |
@@ -21,7 +21,7 @@ Token là trung bình mỗi lô 560 câu, làm tròn đến đơn vị. Chênh l
 
 ## Phân tích kết quả
 
-- Ở quỹ 20%, trung bình mỗi lô có 24,43 câu chuyển từ sai sang đúng và 31,94 câu chuyển từ đúng sang sai, tính từ DEER sang bản mới. Trong các câu dùng ít token suy luận hơn so với DEER, 30,15 câu chuyển từ đúng sang sai. Tổng token chỉ tăng khoảng 17 token mỗi lô. Chênh lệch quan sát đến từ việc phân bổ lại token giữa các câu.
+- Ở quỹ 20%, trung bình mỗi lô có 24,43 câu chuyển từ sai sang đúng và 31,94 câu chuyển từ đúng sang sai, tính từ DEER sang Phương pháp thích ứng. Trong các câu dùng ít token suy luận hơn so với DEER, 30,15 câu chuyển từ đúng sang sai. Tổng token chỉ tăng khoảng 17 token mỗi lô. Chênh lệch quan sát đến từ việc phân bổ lại token giữa các câu.
 - Ở quỹ 40%, khoảng chênh lệch hiệu chỉnh nằm trên 0 và mức tăng trung bình tương đương 1,76 câu mỗi lô. Ở quỹ 20%, 30% và 50%, khoảng chênh lệch vẫn chứa 0. Ở hai mức cao nhất, thứ tự ưu tiên mới cho kết quả giống hệt DEER.
 - So với bộ phân bổ độc lập đã dùng trong P3 ban đầu, bản kết hợp tăng 0,71, 1,76, 0,95 và 0,31 điểm phần trăm ở quỹ 20%, 30%, 40% và 50%, với lượng token tương đương. Ở quỹ 70% và 100%, bản kết hợp giảm 1,62 và 1,72 điểm phần trăm, đồng thời dùng ít hơn khoảng 270.218 và 322.320 token mỗi lô.
 

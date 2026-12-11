@@ -1,6 +1,6 @@
 # P5. Đối chứng bổ sung và độ nhạy theo lô
 
-P5 kiểm tra hai câu hỏi. Thứ nhất, các đối chứng bổ sung cho thấy điều gì về cách phân bổ token. Thứ hai, lợi thế của bộ ước lượng dùng nhãn sáu lượt thay đổi ra sao theo kích thước và thành phần lô. Lần này chạy trên CPU từ snapshot P3 đã ghi, gồm 560 câu và năm seed. Hai cấu hình dùng sáu mức quỹ, mỗi ô dùng 200 lần rút ghép cặp. Mọi phương pháp trong cùng một ô nhận cùng câu hỏi, cùng lượt giải đã ghi và cùng quỹ tổng.
+P5 kiểm tra hai câu hỏi. Thứ nhất, các đối chứng bổ sung cho thấy điều gì về cách phân bổ token. Thứ hai, lợi thế của Phương pháp thích ứng thay đổi ra sao theo kích thước và thành phần lô. Lần này chạy trên CPU từ snapshot P3 đã ghi, gồm 560 câu và năm seed. Hai cấu hình dùng sáu mức quỹ, mỗi ô dùng 200 lần rút ghép cặp. Mọi phương pháp trong cùng một ô nhận cùng câu hỏi, cùng lượt giải đã ghi và cùng quỹ tổng.
 
 | Ký hiệu | Cách phân bổ |
 | --- | --- |
@@ -11,13 +11,13 @@ P5 kiểm tra hai câu hỏi. Thứ nhất, các đối chứng bổ sung cho th
 | M2 | Bộ phân bổ theo giá token thích ứng của P3. |
 | M3 | Bộ phân bổ thích ứng dùng đường cong thực nghiệm từ các seed khác. |
 | O1 | Cận trên biết trước đáp án và chọn điểm dừng rẻ nhất trong log. |
-| Bản mới | DEER dùng bộ ước lượng sáu lượt để ưu tiên yêu cầu giải tiếp khi thiếu quỹ. |
+| Phương pháp thích ứng | Giữ quy tắc dừng của DEER và dùng bộ ước lượng để ưu tiên yêu cầu giải tiếp khi thiếu quỹ. |
 
-Chọn tham số của B1 và M1 trên `val` với 50 cấu hình mỗi phương pháp. Hiệu chỉnh mức chi tiêu chỉ dùng số token. Cấu hình B2, M2, M3 và bản mới được giữ theo các lần đánh giá P3 đã khóa. Tập toán độc lập AIME/HMMT dùng kết quả tám seed đã xác minh. [Thiết kế và phạm vi](decisions.md#adr-027-thiết-kế-lưới-p5-trên-log-toán-đã-ghi) · [AIME/HMMT](doi-chieu-p3-tren-tap-doc-lap.md#kết-quả-đầy-đủ-với-tám-seed)
+Chọn tham số của B1 và M1 trên `val` với 50 cấu hình mỗi phương pháp. Hiệu chỉnh mức chi tiêu chỉ dùng số token. Cấu hình B2, M2, M3 và Phương pháp thích ứng được giữ theo các lần đánh giá P3 đã khóa. Tập toán độc lập AIME/HMMT dùng kết quả tám seed đã xác minh. [Thiết kế và phạm vi](decisions.md#adr-027-thiết-kế-lưới-p5-trên-log-toán-đã-ghi) · [AIME/HMMT](doi-chieu-p3-tren-tap-doc-lap.md#kết-quả-đầy-đủ-với-tám-seed)
 
 ## Đối chứng trên toàn bộ 560 câu
 
-| Quỹ | B0 | B1 | B2 | M1 | M2 | M3 | O1 | Bản mới |
+| Quỹ | B0 | B1 | B2 | M1 | M2 | M3 | O1 | Phương pháp thích ứng |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 20% | 58,07% | 56,88% | 64,81% | 62,77% | 62,76% | 61,73% | 85,93% | 63,47% |
 | 30% | 66,08% | 65,11% | 72,86% | 72,19% | 71,66% | 73,87% | 86,62% | 73,42% |
@@ -27,10 +27,10 @@ Chọn tham số của B1 và M1 trên `val` với 50 cấu hình mỗi phương
 | 100% | 78,32% | 75,62% | 78,88% | 80,57% | 80,60% | 75,71% | 86,62% | 78,88% |
 
 - Chia đều hạn mức khiến B0 và B1 dùng ít token hơn DEER đã hiệu chỉnh. Ở quỹ 40%, ba bản dùng trung bình lần lượt 1.082.209, 799.907 và 1.337.566 token. Chênh lệch độ chính xác đi cùng chênh lệch chi tiêu. [Bảng độ chính xác và token](reports/p5/e2-do-chinh-xac-va-token.csv)
-- Ở quỹ 40%, bản mới đạt 76,37%, giá cố định đạt 76,08% và DEER đạt 76,06%. Lượng token giữa ba bản chênh dưới 72 token trung bình mỗi lô. Ở quỹ 70%, giá cố định cao hơn DEER 1,52 điểm phần trăm và dùng thêm khoảng 12,8% token. [Bảng phân rã ghép cặp](reports/p5/e3-phan-ra-ghep-cap.csv)
-- Cận trên O1 đạt 86,62% từ quỹ 30%. Ở quỹ 40%, nó cao hơn bản mới 10,25 điểm phần trăm nhờ biết trước đáp án ở mọi điểm đã ghi. Khoảng cách này đo dư địa trong dữ liệu của phép mô phỏng.
+- Ở quỹ 40%, Phương pháp thích ứng đạt 76,37%, giá cố định đạt 76,08% và DEER đạt 76,06%. Lượng token giữa ba bản chênh dưới 72 token trung bình mỗi lô. Ở quỹ 70%, giá cố định cao hơn DEER 1,52 điểm phần trăm và dùng thêm khoảng 12,8% token. [Bảng phân rã ghép cặp](reports/p5/e3-phan-ra-ghep-cap.csv)
+- Cận trên O1 đạt 86,62% từ quỹ 30%. Ở quỹ 40%, nó cao hơn Phương pháp thích ứng 10,25 điểm phần trăm nhờ biết trước đáp án ở mọi điểm đã ghi. Khoảng cách này đo dư địa trong dữ liệu của phép mô phỏng.
 
-Đã xác minh 9.600 lô phương pháp nằm trong quỹ. Các kết quả B2, M2, M3 và bản mới khớp từng dòng với các lần chấm P3 trước, tổng cộng 2.688.000 dòng đối chiếu. Đây là đánh giá mở rộng trên cùng tập P3. [Cấu hình khóa](../configs/locked/p5_e2_mathematics_baselines.yaml)
+Đã xác minh 9.600 lô phương pháp nằm trong quỹ. Các kết quả B2, M2, M3 và Phương pháp thích ứng khớp từng dòng với các lần chấm P3 trước, tổng cộng 2.688.000 dòng đối chiếu. Đây là đánh giá mở rộng trên cùng tập P3. [Cấu hình khóa](../configs/locked/p5_e2_mathematics_baselines.yaml)
 
 ### Phân rã ở quỹ 40%
 
@@ -48,7 +48,7 @@ Chênh lệch lấy phương pháp sau trừ phương pháp trước. Khoảng 9
 
 ## Độ nhạy theo lô
 
-Bảng dưới ghi chênh lệch độ chính xác của bản mới so với DEER, tính bằng điểm phần trăm. Phép ghép cặp lấy trung bình chênh lệch của mỗi câu qua các lần câu đó xuất hiện, rồi tính trung bình theo câu. Vì tần suất các câu có thể khác nhau giữa các lô rút ngẫu nhiên, chênh lệch ghép cặp có thể hơi khác hiệu của hai tỷ lệ đúng trung bình.
+Bảng dưới ghi chênh lệch độ chính xác của Phương pháp thích ứng so với DEER, tính bằng điểm phần trăm. Phép ghép cặp lấy trung bình chênh lệch của mỗi câu qua các lần câu đó xuất hiện, rồi tính trung bình theo câu. Vì tần suất các câu có thể khác nhau giữa các lô rút ngẫu nhiên, chênh lệch ghép cặp có thể hơi khác hiệu của hai tỷ lệ đúng trung bình.
 
 | Lô | 20% | 30% | 40% | 50% | 70% | 100% |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -72,7 +72,7 @@ Có 5 ô có khoảng hiệu chỉnh nằm hoàn toàn về một phía của 0.
 
 Ở lô thiên về câu dễ và quỹ 20%, 45/200 lần rút thiếu quỹ dự trữ tối thiểu. Theo cấu hình đã khóa, toàn bộ ô này được bỏ qua cho cả hai phương pháp. Đã kiểm tra cả 18.800 lô phương pháp được chấm đều nằm trong quỹ. [Chi tiết thiếu quỹ](reports/p5/e6-cac-o-khong-du-quy.csv)
 
-Ở quỹ 40%, chênh lệch quan sát đều dương trên tám loại lô, với hai ô có khoảng hiệu chỉnh nằm trên 0. Ở quỹ 20%, bản mới thấp hơn DEER rõ nhất ở lô cân bằng, lô thiên về câu khó và lô chữ U. Hướng chênh lệch phụ thuộc vào quỹ và thành phần lô.
+Ở quỹ 40%, chênh lệch quan sát đều dương trên tám loại lô, với hai ô có khoảng hiệu chỉnh nằm trên 0. Ở quỹ 20%, Phương pháp thích ứng thấp hơn DEER rõ nhất ở lô cân bằng, lô thiên về câu khó và lô chữ U. Hướng chênh lệch phụ thuộc vào quỹ và thành phần lô.
 
 Các kết quả E6 dùng lại tập P3. Bằng chứng trên tập độc lập AIME/HMMT vẫn là mức tăng +0,57 điểm phần trăm ở quỹ 40%, với khoảng 95% từ +0,10 đến +1,20. [Kết quả tập độc lập](doi-chieu-p3-tren-tap-doc-lap.md#kết-quả-đầy-đủ-với-tám-seed)
 

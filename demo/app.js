@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const methodNames = { B2: "DEER", branch_six: "Bộ ước lượng sáu lượt" };
+const methodNames = { B2: "DEER", branch_six: "Phương pháp thích ứng" };
 const stageNames = ["Sinh đoạn", "Thăm dò", "Trả lời", "Điều khiển"];
 const reasonNames = {
   funded: "Cấp tiếp", policy: "Dừng theo chính sách", budget: "Dừng vì thiếu quỹ", cap: "Dừng vì hạn mức đoạn",

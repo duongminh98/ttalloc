@@ -4,9 +4,9 @@
 
 Dùng tập `test_clean` đã khóa trong kế hoạch, gồm 30 câu AIME 2026 và 33 câu HMMT tháng 2/2026. Các câu xuất hiện sau khi Qwen3 được phát hành. Đã kiểm tra mã băm danh sách và xác nhận không có ID chung với các tập huấn luyện, xác thực và kiểm tra P3. Nhật ký các lần đánh giá trước không có lần dùng `test_clean` để chọn mô hình hoặc tham số. [Danh sách câu](../splits/test_clean.json) · [Nhật ký đánh giá](test-log.md)
 
-- So DEER với bản DEER dùng bộ ước lượng sáu lượt để xếp hạng yêu cầu giải tiếp khi thiếu quỹ. Tái sử dụng đúng mô hình, hệ số hiệu chỉnh và tham số đã dùng trong lần đánh giá bổ sung của P3.
+- So DEER với Phương pháp thích ứng, dùng cùng quy tắc dừng của DEER và xếp hạng yêu cầu giải tiếp khi thiếu quỹ. Tái sử dụng đúng mô hình, hệ số hiệu chỉnh và tham số đã dùng trong lần đánh giá bổ sung của P3.
 - Ghi 8 lượt giải mỗi câu với Qwen3-1.7B theo cấu hình ghi dữ liệu của P3. Kiểm tra đủ 504 khóa câu và seed cùng các bất biến của log trước khi chấm. Mô phỏng 200 lần rút ghép cặp mỗi mức quỹ, dùng chung lượt giải và hạn mức mỗi câu cho hai phương pháp. Hạn mức hiệu chỉnh từ lượng token của DEER.
-- Mức chính là quỹ 40%, nơi bản mới cải thiện ở phép thử P3. Đo chênh lệch độ chính xác bằng điểm phần trăm, với khoảng tin cậy 95% từ 30.000 mẫu bootstrap ghép cặp theo câu hỏi. Xác nhận lợi thế trên tập này nếu cận dưới lớn hơn 0 và cả hai phương pháp đều trong quỹ. Báo cáo thêm tổng token thực dùng để đối chiếu mức chi tiêu. Các mức 20%, 30%, 50%, 70% và 100% dùng để mô tả và ghi riêng.
+- Mức chính là quỹ 40%, nơi Phương pháp thích ứng cải thiện ở phép thử P3. Đo chênh lệch độ chính xác bằng điểm phần trăm, với khoảng tin cậy 95% từ 30.000 mẫu bootstrap ghép cặp theo câu hỏi. Xác nhận lợi thế trên tập này nếu cận dưới lớn hơn 0 và cả hai phương pháp đều trong quỹ. Báo cáo thêm tổng token thực dùng để đối chiếu mức chi tiêu. Các mức 20%, 30%, 50%, 70% và 100% dùng để mô tả và ghi riêng.
 
 Tập độc lập có 63 câu. Tám lượt giải cho mỗi câu giúp đo biến động do quá trình sinh, còn đơn vị suy luận thống kê vẫn là câu hỏi. Nếu khoảng chênh lệch chứa 0, kết quả được ghi là chưa đủ bằng chứng xác nhận lợi thế.
 
@@ -22,7 +22,7 @@ Khi hết thời gian ghi, kho riêng đã lưu 192 lượt giải. Hai seed 0 v
 
 ## Kết quả
 
-| Quỹ (% của Full) | Độ chính xác DEER | Độ chính xác bản mới | Chênh lệch bản mới − DEER (điểm %) | Token DEER | Token bản mới |
+| Quỹ (% của Full) | Độ chính xác DEER | Độ chính xác Phương pháp thích ứng | Chênh lệch Phương pháp thích ứng − DEER (điểm %) | Token DEER | Token Phương pháp thích ứng |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 20% | 12,67% | 15,03% | +2,36 | 209.693 | 209.677 |
 | 30% | 17,33% | 17,90% | +0,58 | 314.644 | 314.659 |
@@ -33,7 +33,7 @@ Khi hết thời gian ghi, kho riêng đã lưu 192 lượt giải. Hai seed 0 v
 
 Token là trung bình mỗi lô 63 câu, làm tròn đến đơn vị. Chênh lệch độ chính xác được tính trước khi làm tròn. Hai phương pháp dùng chung hạn mức mỗi câu ở mỗi mức quỹ và chênh dưới 25 token trung bình mỗi lô. Tất cả 2.400 lô nằm trong hạn mức. Đã đối chiếu khóa câu hỏi, seed, lần rút và quỹ của 75.600 cặp đầu ra. Ở quỹ 100%, hai phương pháp khớp ở mọi trường ghi lại trên 12.600 cặp.
 
-Ở mức chính 40%, bản mới đạt 22,48% so với 21,22% của DEER. Mức tăng +1,25 điểm phần trăm tương đương 0,79 câu đúng thêm mỗi lô. Khoảng bootstrap ghép cặp 95% theo câu hỏi chạy từ −0,09 đến +3,12 điểm phần trăm. Phép thử rút gọn chưa xác nhận được lợi thế vì khoảng chênh lệch chứa 0. Hướng chênh lệch quan sát ở quỹ 40% giống lần P3 trước.
+Ở mức chính 40%, Phương pháp thích ứng đạt 22,48% so với 21,22% của DEER. Mức tăng +1,25 điểm phần trăm tương đương 0,79 câu đúng thêm mỗi lô. Khoảng bootstrap ghép cặp 95% theo câu hỏi chạy từ −0,09 đến +3,12 điểm phần trăm. Phép thử rút gọn chưa xác nhận được lợi thế vì khoảng chênh lệch chứa 0. Hướng chênh lệch quan sát ở quỹ 40% giống lần P3 trước.
 
 Mức 20% có chênh lệch quan sát lớn nhất (+2,36 điểm phần trăm), với khoảng 95% theo từng mức từ −0,68 đến +5,75 điểm phần trăm. Đây là kết quả thăm dò. Tập độc lập có 63 câu và hai seed, nên kết luận thống kê còn nhạy với kết quả của một vài câu.
 
@@ -49,7 +49,7 @@ Chạy lại trên CPU với cùng snapshot và cấu hình mất 82,4 giây. C�
 
 Đã xác minh đủ 504 lượt giải và 40.653 điểm ghi. Hai phương pháp dùng cùng 63 câu với đủ tám seed, 200 lần rút ghép cặp tại mỗi mức và cùng hạn mức mỗi câu. Tất cả các lô đều nằm trong quỹ.
 
-| Quỹ | Độ chính xác DEER | Độ chính xác bản mới | Chênh lệch (điểm %) | Token DEER | Token bản mới |
+| Quỹ | Độ chính xác DEER | Độ chính xác Phương pháp thích ứng | Chênh lệch (điểm %) | Token DEER | Token Phương pháp thích ứng |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 20% | 14,20% | 14,91% | +0,71 | 212.947 | 212.974 |
 | 30% | 18,98% | 19,21% | +0,24 | 319.529 | 319.552 |

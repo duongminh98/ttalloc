@@ -245,15 +245,15 @@ Mỗi chỗ lệch đặc tả, mâu thuẫn hoặc chỗ chưa rõ được ghi
 
 ## ADR-027: Thiết kế lưới P5 trên log toán đã ghi
 
-- E2 dùng cùng snapshot 560 câu, năm seed, 200 lần rút mỗi quỹ và cấu hình đã khóa từ P3. Bổ sung chia đều, DEER với hạn mức đều, giá cố định và cận trên biết trước đáp án. Giữ các phiên bản P3 và thêm bản kết hợp bộ ước lượng sáu lượt để đọc cùng bảng. B0 và O1 không có tham số học. B1 và M1 mỗi phương pháp được thử 50 cấu hình trên `val`.
+- E2 dùng cùng snapshot 560 câu, năm seed, 200 lần rút mỗi quỹ và cấu hình đã khóa từ P3. Bổ sung chia đều, DEER với hạn mức đều, giá cố định và cận trên biết trước đáp án. Giữ các phiên bản P3 và thêm Phương pháp thích ứng để đọc cùng bảng. B0 và O1 không có tham số học. B1 và M1 mỗi phương pháp được thử 50 cấu hình trên `val`.
 - Với giá cố định, dùng cận trên an toàn `1 / (min(horizons) * (1 + omega))` cho bước tìm theo A11. Giá này chặn mọi lợi ích trên mỗi token có thể xuất hiện. Hiệu chỉnh chỉ đọc lượng token, còn chọn cấu hình dùng độ chính xác trên `val`.
 - E6 dùng lại kết quả AIME/HMMT đủ tám seed. Lưới bổ sung so bản kết hợp sáu lượt với DEER trên `test_main` với cùng năm seed đã lưu. Phép thử kích thước rút 32, 128 và 500 câu từ tập chính. Phép thử thành phần dùng lô 100 câu toán phân tầng và lô trộn 100 câu MATH-500 với 60 câu AIME. Báo riêng ô thiếu ngân sách tối thiểu cho bộ bảo vệ nếu xảy ra.
 
-## ADR-028: Thử chạy thật với bộ ước lượng sáu lượt
+## ADR-028: Thử chạy thật với Phương pháp thích ứng
 
 - Lượt thăm dò dùng 64 câu `val` ở quỹ 40%, một seed cho mỗi phương pháp. DEER và ứng viên dùng đúng chính sách, tham số, ba mô hình con và tệp hệ số đã khóa ở P3/P5. Mô phỏng dùng chung câu hỏi, hạn mức và số câu hoạt động đồng thời với chạy thật. P4 chính thức và đo với DEER upstream được theo dõi ở các bước riêng trong PLAN.
 - Khi so với bộ xếp hạng và bật prefix cache, làm rỗng cache trước mỗi lần chạy đo để hai phương pháp không hưởng cache từ lần chạy trước. Ghi thời gian tổng, thời gian điều khiển, số vòng dùng bộ ước lượng, số lượt xếp hạng câu và thời gian riêng của bước xếp hạng. Lượt thăm dò một seed vẫn có thể chịu ảnh hưởng thứ tự chạy và khởi tạo kernel.
-- Cấu hình E5 dành cho bản mới so DEER với bộ xếp hạng sáu lượt cùng quỹ 50% trên MATH-500, ba seed mỗi phương pháp. Giữ riêng cấu hình E5 dùng giá thích ứng của kế hoạch ban đầu. Lượt thuê thăm dò dành cho `val`. Lưới E5 là lượt đánh giá riêng và cung cấp thời gian, bộ đếm token để tính G3. Dữ liệu đối chiếu giữ đúng snapshot năm seed của P3/P5.
+- Cấu hình E5 so DEER với Phương pháp thích ứng cùng quỹ 50% trên MATH-500, ba seed mỗi phương pháp. Giữ riêng cấu hình E5 dùng giá thích ứng của kế hoạch ban đầu. Lượt thuê thăm dò dành cho `val`. Lưới E5 là lượt đánh giá riêng và cung cấp thời gian, bộ đếm token để tính G3. Dữ liệu đối chiếu giữ đúng snapshot năm seed của P3/P5.
 
 - Khi chia E5 qua nhiều lượt thuê, chạy xen kẽ hai phương pháp theo seed. Sau mỗi ô quỹ, phương pháp và seed, ghi kết quả từng câu và thời gian theo vòng vào checkpoint nguyên tử có checksum. Lần tiếp theo kiểm tra cấu hình, thứ tự câu, quỹ và giới hạn số câu đồng thời trước khi dùng lại. Ô đang sinh dở được chạy lại. Chỉ xuất kết quả E5 và tính G3 sau khi đủ lưới đã khóa. Báo cáo thời gian cần lưu ý phần cứng và quá trình khởi tạo giữa các lượt thuê.
 

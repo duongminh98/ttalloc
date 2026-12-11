@@ -7,6 +7,10 @@
 1. Đọc `docs/PLAN.md` trước khi viết mã. Ngữ nghĩa phương pháp ở `docs/Bao-cao-Phuong-phap-chi-tiet.md`.
 2. Khi mâu thuẫn: `docs/PLAN.md` được ưu tiên. Mọi mâu thuẫn hoặc chỗ chưa rõ ghi vào `docs/decisions.md` kèm cách xử lý. Không lệch đặc tả mà không ghi lại.
 
+## Tên phương pháp trong tài liệu và giao diện
+
+Dùng **Phương pháp thích ứng** làm tên hiển thị của `branch_six` trong demo, báo cáo, bảng và trao đổi dự án. Khi mô tả cách triển khai, dùng **bộ ước lượng** để gọi thành phần chấm điểm ưu tiên. Gọi `M2` là **bộ phân bổ theo giá token thích ứng** nếu cần phân biệt các cấu hình.
+
 ## Quy trình cho mỗi task (PLAN mục 0.2)
 
 1. Đọc đặc tả task ở PLAN mục 6 và các mục được dẫn.

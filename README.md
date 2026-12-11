@@ -6,12 +6,13 @@ The problem: there are $N$ questions and one shared token budget $B$. While a re
 allocator decides at each decision point which questions keep reasoning and which ones stop and answer. The goal is
 to maximise the number of correct answers without ever spending more than $B$ tokens.
 
-The main model is Qwen3-1.7B, served with vLLM. Three methods are implemented:
+The main model is Qwen3-1.7B, served with vLLM. The project includes these methods:
 
 | Id | Method | Role |
 |---|---|---|
 | B2 | DEER early exit with a per-question allowance calibrated to the budget | Baseline |
-| M2 | Adaptive token price: a learned estimator predicts the accuracy gain per token of continuing; the price clears the shared budget | Proposed method |
+| branch_six | **Phương pháp thích ứng** uses DEER stopping and a learned continuation ranker when requests exceed the shared budget | Method in the GPU demo and E5 reports |
+| M2 | Adaptive token price: a learned estimator predicts the accuracy gain per token of continuing; the price clears the shared budget | Earlier allocator |
 | M3 | M2 with the estimator replaced by empirical accuracy curves from other seeds (deliberate look-ahead) | Diagnostic upper reference |
 
 The other methods in the plan (B0, B1, B3–B5, M1, O1) are deferred to phase P5.
