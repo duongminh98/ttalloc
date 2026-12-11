@@ -12,7 +12,7 @@ METHODS = ("B2", "branch_six")
 STAGES = ("t_advance", "t_probe", "t_answer", "t_controller")
 
 
-def export(run: Path) -> dict[str, Any]:
+def export(run: Path, question_file: Path | None = None) -> dict[str, Any]:
     summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))
     if summary["kind"] != "online" or not summary["gpu"]:
         raise ValueError("Cần thư mục kết quả chạy thật có thông tin GPU")
@@ -68,18 +68,34 @@ def export(run: Path) -> dict[str, Any]:
             "onlyDeer": int((paired.B2 & ~paired.branch_six).sum()),
             "onlyRanker": int((~paired.B2 & paired.branch_six).sum()),
         })
-    return {
+    payload = {
         "schema": 1, "source": run.name, "gpu": summary["gpu"][0].split(",")[0],
         "alpha": alphas.pop(), "questions": len(qids), "seeds": seeds,
     }
+    if question_file is not None:
+        problems = {}
+        with question_file.open(encoding="utf-8") as stream:
+            for line in stream:
+                item = json.loads(line)
+                if item["qid"] in qids:
+                    problem = item["problem"]
+                    if item.get("options"):
+                        options = "\n".join(f"{chr(65 + i)}. {text}" for i, text in enumerate(item["options"]))
+                        problem = f"{problem}\n\n{options}"
+                    problems[qids[item["qid"]]] = problem
+        if set(problems) != set(qids.values()):
+            raise ValueError("Tệp đề bài không có đủ các câu trong log")
+        payload["questionText"] = problems
+    return payload
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--questions", type=Path, help="Tệp JSONL chứa đề bài của lô đã chạy.")
     args = parser.parse_args()
-    data = json.dumps(export(args.run), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    data = json.dumps(export(args.run, args.questions), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     if args.out.suffix == ".js":
         data = f"globalThis.defaultReplay = {data};"
     args.out.write_text(data + "\n", encoding="utf-8")

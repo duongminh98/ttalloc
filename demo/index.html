@@ -48,6 +48,16 @@
         <label class="seek" for="seek"><span id="round-text"></span><input id="seek" type="range" min="0" value="0"></label>
       </div>
       <p id="coverage" class="note"></p>
+      <section id="question" class="question" aria-labelledby="question-title" hidden>
+        <label for="follow-question" id="question-title">Đề bài</label>
+        <select id="follow-question" aria-label="Câu đang theo dõi"></select>
+        <pre id="question-text"></pre>
+        <div class="question-actions" aria-label="Mốc của câu đang theo dõi">
+          <button id="jump-cut" type="button">Đến lần cắt đoạn</button>
+          <button id="jump-grant" type="button">Đến lần cấp tiếp</button>
+          <button id="jump-stop" type="button">Đến lúc dừng giải</button>
+        </div>
+      </section>
       <div class="panels" id="panels"></div>
       <details class="source">
         <summary>Nguồn dữ liệu</summary>

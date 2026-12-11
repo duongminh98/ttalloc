@@ -12,6 +12,12 @@
 | 3:15–4:00 | Bấm **Đến kết quả**. Mở một câu mà hai bên cho kết quả chấm khác nhau. | Lô demo hiện số câu đúng, token thực dùng và các quyết định đã ghi cho câu đó. |
 | 4:00–5:00 | Mở **Kết quả GPU trên 500 câu**. Chuyển qua ba seed rồi chốt số trung bình. | Ở quỹ 40%, bộ ước lượng đạt 81,93%, DEER đạt 77,67%, chênh 4,27 điểm phần trăm. [Báo cáo GPU trên MATH-500](ket-qua-e5-quy-40.md) |
 
+## Ví dụ mở đầu đã ghi
+
+Demo dùng tám câu xác thực, cùng seed và quỹ 25.569 token cho mỗi phương pháp. Khi mở gói đã đóng, **Câu 5** được chọn sẵn. Dùng **Đến lần cắt đoạn**, **Đến lần cấp tiếp** và **Đến lúc dừng giải** để đối chiếu hai cột. DEER dừng Câu 5 ở vòng 9 và trả lời sai. Bộ ước lượng cấp thêm 1.024 token ở vòng 12 rồi trả lời đúng ở vòng 13. Màn hình hiển thị đề bài, văn bản đã sinh và vị trí cắt từ log GPU.
+
+DEER đúng 4/8 câu và dùng 25.279 token. Bộ ước lượng đúng 6/8 câu và dùng 25.529 token. Lô tám câu phục vụ trình diễn. Số liệu trên 500 câu được đặt ở tab riêng.
+
 ## Bố cục màn hình
 
 ```text

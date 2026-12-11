@@ -85,3 +85,15 @@ a { color: #234bae; }
 .history { background: #f0f4fb; border-radius: 8px; padding: 10px; max-height: 11rem; overflow: auto;
   white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 .panel .select { margin: 12px 0 0; }
+mark { color: #473004; background: #ffdf86; border-radius: 3px; padding-inline: 2px; }
+.question { display: grid; gap: 8px; grid-template-columns: 1fr auto; align-items: center; margin: 10px 0 16px;
+  padding: 12px 15px; border: 1px solid var(--line); background: white; border-radius: 10px; }
+.question label { font-weight: 750; }
+.question pre { grid-column: 1 / -1; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.row-question { padding: 3px 6px; font-size: .8rem; }
+.row-question[aria-pressed="true"] { background: #e0e9fd; color: #153b82; border-color: #b1c6ef; }
+.state { display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: .77rem; font-weight: 700; }
+.state.cut { background: #fff2d2; color: #6d4606; }
+.state.done { background: #e0f3eb; color: #07573d; }
+.question-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.question-actions button { font-size: .83rem; padding: 6px 9px; }

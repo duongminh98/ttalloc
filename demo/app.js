@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const methodNames = { B2: "DEER", branch_six: "Bộ ước lượng sáu lượt" };
 const stageNames = ["Sinh đoạn", "Thăm dò", "Trả lời", "Điều khiển"];
 const reasonNames = {
-  funded: "Cấp tiếp", policy: "Dừng theo chính sách", budget: "Dừng vì thiếu quỹ", cap: "Chạm giới hạn đoạn",
+  funded: "Cấp tiếp", policy: "Dừng theo chính sách", budget: "Dừng vì thiếu quỹ", cap: "Dừng vì hạn mức đoạn",
 };
 const pointNames = {
   marker: "Mốc chuyển ý", length: "Chạm giới hạn đoạn", eos: "Kết thúc sinh",
@@ -44,7 +44,11 @@ function table(headers, rows) {
   const body = result.createTBody();
   rows.forEach((values) => {
     const line = body.insertRow();
-    values.forEach((value) => line.append(el("td", String(value))));
+    values.forEach((value) => {
+      const cell = el("td");
+      cell.append(value instanceof Node ? value : String(value));
+      line.append(cell);
+    });
   });
   wrapper.append(result);
   return wrapper;
@@ -80,6 +84,88 @@ function phaseBars(panel, frame) {
   panel.append(el("h3", "Thời gian của vòng (giây)"), stages);
 }
 
+function addSegmentText(node, segment) {
+  const { text, marker } = segment;
+  const offset = marker ? text.lastIndexOf(marker) : -1;
+  if (offset < 0) {
+    node.append(text);
+    return;
+  }
+  node.append(text.slice(0, offset), el("mark", marker), text.slice(offset + marker.length));
+}
+
+function questionIds() {
+  const ids = selectedSeed().runs.flatMap((run) => run.rounds
+    .flatMap((frame) => (frame.decisions ?? []).map((decision) => decision.qid)));
+  return [...new Set(ids)].sort((left, right) => left.localeCompare(right, "vi", { numeric: true }));
+}
+
+function focusQuestion(qid) {
+  stop();
+  selectedQuestion = qid;
+  render();
+}
+
+function questionMilestones() {
+  const milestones = { cut: [], grant: [], stop: [] };
+  for (const run of selectedSeed().runs) {
+    let started = false;
+    for (const [index, frame] of run.rounds.entries()) {
+      const round = index + 1;
+      if (started && frame.decisions.some((d) => d.qid === selectedQuestion && d.granted > 0)) {
+        milestones.grant.push(round);
+      }
+      const segment = frame.segments.find((item) => item.qid === selectedQuestion);
+      if (segment) {
+        started = true;
+        if (segment.kind === "marker" || segment.kind === "length") milestones.cut.push(round);
+      }
+      if (frame.completed.some((item) => item.qid === selectedQuestion)) milestones.stop.push(round);
+    }
+  }
+  return milestones;
+}
+
+function questionStatus(frame, seen, ids) {
+  const previous = new Map(seen.slice(0, -1)
+    .flatMap((round) => (round.segments ?? []).map((segment) => [segment.qid, segment])));
+  const answeredBefore = new Map(seen.slice(0, -1)
+    .flatMap((round) => (round.completed ?? []).map((answer) => [answer.qid, answer])));
+  const decisions = new Map((frame?.decisions ?? []).map((item) => [item.qid, item]));
+  const segments = new Map((frame?.segments ?? []).map((item) => [item.qid, item]));
+  const answers = new Map((frame?.completed ?? []).map((item) => [item.qid, item]));
+  const labelCut = (segment) => {
+    if (!segment || !numeric(segment.point)) return "—";
+    const reason = segment.marker ?? (segment.kind === "length" ? "giới hạn đoạn" : "");
+    return reason ? `#${fmt(segment.point)} · ${reason}` : `#${fmt(segment.point)}`;
+  };
+  return table(["Câu", "Điểm cắt trước", "Quyết định vòng này", "Sau vòng"], ids.map((qid) => {
+    const choose = el("button", qid, "row-question");
+    choose.type = "button";
+    choose.setAttribute("aria-pressed", String(qid === selectedQuestion));
+    choose.addEventListener("click", () => focusQuestion(qid));
+    const decision = decisions.get(qid);
+    const segment = segments.get(qid);
+    const answer = answers.get(qid);
+    const oldAnswer = answeredBefore.get(qid);
+    let action = "—";
+    if (decision?.granted) action = `Cấp ${fmt(decision.granted)} / ${fmt(decision.requested)} token`;
+    else if (decision) action = reasonNames[decision.reason];
+    let status = frame ? "Chờ xử lý" : "Chưa bắt đầu";
+    let tone = "";
+    if (answer || oldAnswer) {
+      const correct = (answer ?? oldAnswer).correct;
+      status = `${answer ? "Dừng giải" : "Đã trả lời"} · ${correct ? "đúng" : "sai"}`;
+      tone = "done";
+    } else if (segment) {
+      status = `Cắt đoạn ${labelCut(segment)}`;
+      tone = "cut";
+    }
+    const result = el("span", status, tone ? `state ${tone}` : "");
+    return [choose, labelCut(previous.get(qid)), action, result];
+  }));
+}
+
 function traceDetails(panel, run, frame, seen) {
   const tokens = frame.costsAfter;
   const metrics = el("div", "", "metrics");
@@ -92,42 +178,29 @@ function traceDetails(panel, run, frame, seen) {
     metric("Token thăm dò", fmt(tokens.probe_prompt + tokens.probe_output)),
     metric("Token trả lời", fmt(tokens.answer_prompt + tokens.answer_output)),
   );
-  panel.append(metrics, table(
-    ["Câu", "Xin thêm", "Được cấp", "Điểm ưu tiên", "Quyết định"],
-    frame.decisions.map((entry) => [
-      entry.qid, fmt(entry.requested), fmt(entry.granted),
-      entry.priority === null ? "—" : entry.priority.toExponential(2), reasonNames[entry.reason],
-    ]),
-  ));
-  if (frame.completed.length) {
-    panel.append(el("p", frame.completed.map((item) => `${item.qid}: ${item.correct ? "đúng" : "sai"}`).join(" · "), "note"));
+  panel.append(metrics);
+  const decision = frame.decisions.find((item) => item.qid === selectedQuestion);
+  if (decision) {
+    panel.append(el("p", `${selectedQuestion} · Xin ${fmt(decision.requested)} token · Cấp ${fmt(decision.granted)} token`
+      + (decision.priority === null ? "" : ` · Điểm ưu tiên ${decision.priority.toExponential(2)}`), "note"));
   }
-  const labels = [...new Set(run.rounds.flatMap((round) => (round.decisions ?? []).map((d) => d.qid)))];
-  const picker = el("label", "Theo dõi câu ", "select");
-  const select = el("select");
-  for (const name of labels) {
-    const option = el("option", name);
-    option.value = name;
-    select.append(option);
-  }
-  select.value = labels.includes(selectedQuestion) ? selectedQuestion : labels[0];
-  select.addEventListener("change", () => {
-    selectedQuestion = select.value;
-    render();
-  });
-  picker.append(select);
-  panel.append(picker);
   const history = seen.flatMap((round) => (round.segments ?? [])
-    .filter((segment) => segment.qid === select.value)
-    .map((segment) => segment.text));
-  if (history.length) panel.append(el("pre", history.join(""), "history"));
-  for (const segment of frame.segments) {
+    .filter((segment) => segment.qid === selectedQuestion));
+  if (history.length) {
+    const transcript = el("pre", "", "history");
+    history.forEach((segment) => addSegmentText(transcript, segment));
+    panel.append(el("h3", `Văn bản đã sinh · ${selectedQuestion}`), transcript);
+  }
+  for (const segment of frame.segments.filter((item) => item.qid === selectedQuestion)) {
     const key = `${run.method}-${segment.qid}`;
     const item = el("details", "", "segment");
     item.open = openedSegment.has(key);
+    const contents = el("pre");
+    if (segment.text) addSegmentText(contents, segment);
+    else contents.textContent = "Đoạn này không có văn bản.";
     item.append(
       el("summary", `${segment.qid} · ${fmt(segment.tokens)} token · ${pointNames[segment.kind] ?? segment.kind}`),
-      el("pre", segment.text || "Đoạn này không có văn bản."),
+      contents,
     );
     const facts = [];
     if (numeric(segment.point)) facts.push(`Điểm quyết định tại token ${fmt(segment.point)}`);
@@ -141,7 +214,7 @@ function traceDetails(panel, run, frame, seen) {
   }
 }
 
-function panelFor(run) {
+function panelFor(run, ids) {
   const panel = el("article", "", run.method === "branch_six" ? "panel ranker" : "panel");
   const round = Math.min(step, run.rounds.length);
   const done = round === run.rounds.length;
@@ -165,9 +238,10 @@ function panelFor(run) {
     metrics.append(metric("Câu đúng", `${run.correct}/${data.questions}`), metric("Tổng token", fmt(run.spent)));
   }
   panel.append(metrics);
+  if (ids.length) panel.append(questionStatus(frame, seen, ids));
   if (frame) {
-    phaseBars(panel, frame);
     if (frame.decisions) traceDetails(panel, run, frame, seen);
+    phaseBars(panel, frame);
   }
   return panel;
 }
@@ -185,10 +259,31 @@ function render() {
   const shortage = shortageRound();
   $("shortage").hidden = !shortage;
   const detailed = seed.runs.every((run) => run.rounds.every((frame) => "decisions" in frame));
+  const ids = detailed ? questionIds() : [];
+  $("question").hidden = !detailed;
+  if (detailed) {
+    if (!ids.includes(selectedQuestion)) selectedQuestion = ids[0];
+    const picker = $("follow-question");
+    if (picker.options.length !== ids.length || Array.from(picker.options).some((option, i) => option.value !== ids[i])) {
+      picker.replaceChildren(...ids.map((id) => {
+        const option = el("option", id);
+        option.value = id;
+        return option;
+      }));
+    }
+    picker.value = selectedQuestion;
+    $("question-text").textContent = data.questionText?.[selectedQuestion] ?? "Log này chưa kèm đề bài.";
+    for (const [name, rounds] of Object.entries(questionMilestones())) {
+      const target = Math.min(...rounds.filter((round) => round > step));
+      const button = $(`jump-${name}`);
+      button.disabled = !rounds.length;
+      button.dataset.round = Number.isFinite(target) ? target : Math.min(...rounds);
+    }
+  }
   $("coverage").textContent = detailed
     ? "Văn bản, quyết định và số liệu cập nhật theo từng vòng của log GPU."
     : "Bản ghi này có thời gian GPU theo vòng và kết quả cuối. Mở log chi tiết để xem đoạn sinh và quyết định cấp token.";
-  $("panels").replaceChildren(...seed.runs.map(panelFor));
+  $("panels").replaceChildren(...seed.runs.map((run) => panelFor(run, ids)));
 }
 
 function stop() {
@@ -223,7 +318,7 @@ function load(replay) {
   seedIndex = 0;
   step = 0;
   openedSegment = new Set();
-  selectedQuestion = null;
+  selectedQuestion = typeof replay.featuredQuestion === "string" ? replay.featuredQuestion : null;
   $("gpu").textContent = data.gpu;
   $("subtitle").textContent = `Log GPU · ${fmt(data.questions)} câu · Quỹ ${pct(data.alpha * 100)}`;
   $("source").textContent = data.source;
@@ -297,6 +392,10 @@ $("back").addEventListener("click", () => seek(step - 1));
 $("next").addEventListener("click", () => seek(step + 1));
 $("end").addEventListener("click", () => seek(length()));
 $("shortage").addEventListener("click", () => seek(shortageRound()));
+$("follow-question").addEventListener("change", (event) => focusQuestion(event.target.value));
+for (const name of ["cut", "grant", "stop"]) {
+  $(`jump-${name}`).addEventListener("click", (event) => seek(Number(event.currentTarget.dataset.round)));
+}
 $("seek").addEventListener("input", (event) => seek(Number(event.target.value)));
 $("seed").addEventListener("change", (event) => {
   seedIndex = Number(event.target.value);
@@ -329,5 +428,5 @@ $("file").addEventListener("change", async (event) => {
     event.target.value = "";
   }
 });
-load(data);
+load(validReplay(globalThis.defaultDetailedReplay) ? globalThis.defaultDetailedReplay : data);
 showBenchmark();

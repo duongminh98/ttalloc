@@ -1,5 +1,7 @@
 # Tiến độ
 
+**Đã ghi log GPU chi tiết cho demo ở quỹ 40%.** Hai phương pháp dùng cùng tám câu xác thực và quỹ 25.569 token. Đã kiểm văn bản sinh, mốc cắt, số token xin/cấp, điểm ưu tiên và trạng thái dừng. Dữ liệu riêng lưu ở `runs/20261211-100654_online-demo_gpu_replay_26ad7797aa9c`. Tệp ZIP mở sẵn log, kèm nguyên văn đề bài và nút tua đến ba loại sự kiện. GPU đã thu hồi, mức giảm số dư khoảng 0,077 USD. [Kịch bản demo](ke-hoach-demo.md)
+
 **Hoàn tất E5 ở quỹ 50%.** Đã xác minh đủ sáu checkpoint và 3.000 kết quả trên MATH-500. Bộ ước lượng đạt 85,13%, DEER đạt 85,13%. G3 không đạt. Máy GPU đã thu hồi, đợt chạy tiếp dùng khoảng 0,517 USD. [Báo cáo E5 và G3](ket-qua-e5-quy-50.md)
 
 **Hoàn tất E5 ở quỹ 40%.** Đã xác minh đủ sáu checkpoint và 3.000 kết quả trên MATH-500. Bộ ước lượng đạt 81,93%, DEER đạt 77,67%. G3 không đạt. Máy GPU đã thu hồi, số dư giảm khoảng 0,756 USD. [Báo cáo E5 và G3](ket-qua-e5-quy-40.md)
