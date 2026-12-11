@@ -1,46 +1,42 @@
-# Kế hoạch demo kết quả GPU ở quỹ 40%
+# Kế hoạch demo phân bổ token trực tiếp trên GPU
 
-**Thời lượng khoảng 5 phút.** Dùng sáu lượt đã chạy trên RTX 3090. Hai phương pháp giải cùng 500 câu MATH-500, với cùng trần 959.799 token cho mỗi lượt và ba seed ghép cặp. Giao diện đọc dữ liệu đã ghi từ GPU để có thể chuyển seed và mở từng câu ngay trong buổi trình bày.
+Trong buổi demo, mô hình sinh lời giải ngay trên GPU và trang web cập nhật theo từng vòng. Người trình bày có thể cho chạy tự động, tạm dừng ở điểm quyết định, chạy một vòng hoặc kết thúc lượt demo. Cuối phần trình bày, mở bảng kết quả GPU đã đo trên 500 câu để đặt ví dụ nhỏ vào bối cảnh.
 
-## Demo diễn ra như thế nào
+## Kịch bản khoảng 5 phút
 
-| Thời gian | Thao tác trên màn hình | Điều người xem thấy |
+| Thời gian | Thao tác | Điều xuất hiện trên màn hình |
 |---|---|---|
-| 0:00–0:30 | Mở **Quỹ 40% → Seed 0**. Chỉ vào trần token chung và hai thanh token đã dùng. | DEER dùng 959.758 token, bộ ước lượng dùng 959.471 token. Cả hai nằm trong cùng giới hạn. |
-| 0:30–1:30 | Hiện hai thẻ độ chính xác cạnh nhau. | DEER đúng 384/500 câu. Bộ ước lượng đúng 414/500 câu. Chênh lệch ròng là 30 câu ở seed 0. |
-| 1:30–3:00 | Bấm **Chỉ bộ ước lượng đúng**, mở một câu trong danh sách. Sau đó bấm **Chỉ DEER đúng** và mở một câu ở chiều ngược lại. | Seed 0 có 38 câu chỉ bộ ước lượng đúng và 8 câu chỉ DEER đúng. Mỗi dòng cho thấy kết quả đúng sai, token suy luận, token thăm dò, token trả lời và số vòng ở mỗi phương pháp. |
-| 3:00–4:15 | Chuyển lần lượt sang **Seed 1**, **Seed 2** và **Cả ba seed**. | Bộ ước lượng đúng hơn lần lượt 30, 8 và 26 câu. Trung bình là 81,93% với bộ ước lượng và 77,67% với DEER. |
-| 4:15–5:00 | Chốt tại màn hình tổng hợp. | Trên 500 câu MATH-500 ở quỹ 40%, bộ ước lượng hơn DEER 4,27 điểm phần trăm khi chạy thật. Phạm vi kết quả là lô và mức quỹ đang hiển thị. |
+| 0:00–0:40 | Mở lô 4–8 câu công khai đã tập dượt, chọn **quỹ 40%** và một seed. Bấm **Chạy DEER**. | Quỹ tổng token, token đã dùng và trạng thái từng câu cập nhật khi GPU chạy. |
+| 0:40–1:30 | Để DEER chạy vài vòng. Bấm **Tạm dừng ở điểm quyết định tiếp theo**, xem cách cấp token, rồi bấm **Tiếp tục**. | Danh sách câu dừng, câu xin thêm và số token thực tế được cấp. Khi xong, giữ kết quả DEER trên màn hình. |
+| 1:30–3:30 | Bấm **Chạy bộ ước lượng** với cùng câu hỏi, seed và quỹ. Bật **Tạm dừng khi thiếu quỹ**. | Khi quỹ không đủ cho các yêu cầu giải tiếp, bảng hiện câu nào xin thêm, điểm ưu tiên, câu nào được cấp và lý do câu còn lại dừng. Người trình bày mở một câu, rồi bấm **Chạy một vòng** để GPU thực hiện quyết định đó. |
+| 3:30–4:15 | Bấm **Tiếp tục** cho lô nhỏ chạy hết. | Hai cột hiện số câu đúng, token thực dùng và kết quả từng câu. Có thể mở một câu mà hai phương pháp có quyết định khác nhau. |
+| 4:15–5:00 | Mở **Kết quả GPU trên 500 câu**. | Ba seed ở quỹ 40%. DEER đạt 77,67%, bộ ước lượng đạt 81,93%, chênh 4,27 điểm phần trăm. [Báo cáo GPU trên MATH-500](ket-qua-e5-quy-40.md) |
 
-[Báo cáo chạy thật ở quỹ 40%](ket-qua-e5-quy-40.md)
+Thời lượng tùy tốc độ của lô demo. Tập dượt trên đúng máy trước buổi trình bày để chọn số câu vừa đủ. Làm nóng mô hình trước khi mở màn hình cho người xem.
 
-## Bố cục màn hình
+## Màn hình trực tiếp
 
 ```text
-KẾT QUẢ GPU  ·  MATH-500  ·  QUỸ 40%
-[Seed 0]  [Seed 1]  [Seed 2]  [Cả ba seed]
+GPU ĐANG CHẠY  ·  QUỸ 40%  ·  SEED 0  ·  VÒNG 3
+[Chạy DEER] [Chạy bộ ước lượng]
+[Tạm dừng] [Chạy một vòng] [Tiếp tục] [Kết thúc lượt]
+[ ] Tạm dừng khi quỹ không đủ
 
-DEER                             BỘ ƯỚC LƯỢNG
-384/500 câu đúng                 414/500 câu đúng
-959.758 / 959.799 token          959.471 / 959.799 token
+Đã dùng █████░░      Phần còn có thể cấp: … token
+Câu    Trạng thái hiện tại    Xin thêm    Được cấp    Lý do
+A      Đã trả lời             —           —
+B      Chờ quyết định         …           0           Thiếu quỹ
+C      Chờ sinh tiếp          …           …           Ưu tiên cao hơn
 
-[Cả hai đúng 376]  [Chỉ DEER đúng 8]  [Chỉ bộ ước lượng đúng 38]  [Cả hai sai 78]
-
-Bấm một câu → Đúng/sai | Suy luận | Thăm dò | Trả lời | Số vòng
+[So sánh kết quả lô demo] [Kết quả GPU trên 500 câu]
 ```
 
-Ở chế độ **Cả ba seed**, vẽ ba cặp điểm nối để cho thấy chênh lệch ở từng seed. Bảng dưới dùng số liệu chạy thật.
+Các trạng thái lấy từ bộ điều khiển đang chạy. Đồng hồ quỹ thể hiện cả token đã dùng và phần có thể cấp sau khi chừa dự trữ. Khi bấm **Tạm dừng**, lượt sinh hiện tại hoàn tất rồi máy chờ ở điểm quyết định an toàn. **Chạy một vòng** thực hiện đúng một vòng và quay lại trạng thái chờ. **Kết thúc lượt** giữ kết quả đã có và ghi số câu hoàn thành, cùng số câu còn dở.
 
-| Seed | DEER đúng | Bộ ước lượng đúng | Chỉ DEER đúng | Chỉ bộ ước lượng đúng |
-|---:|---:|---:|---:|---:|
-| 0 | 384/500 | 414/500 | 8 | 38 |
-| 1 | 399/500 | 407/500 | 25 | 33 |
-| 2 | 382/500 | 408/500 | 19 | 45 |
+## Cách dựng
 
-## Chuẩn bị bản demo
+1. Dùng lại runner GPU, bộ đếm token và bộ bảo vệ quỹ. Bổ sung sự kiện ngay sau khi quyết định cấp token và trước khi gọi sinh đoạn. Sau khi sinh, gửi sự kiện cập nhật chi phí, lời giải hoặc kết quả chấm nếu có. Nút điều khiển chỉ tác động ở ranh giới vòng.
+2. Chạy DEER rồi chạy bộ ước lượng trên một GPU đã nạp mô hình. Giữ hai cột kết quả cạnh nhau. Khởi tạo quỹ độc lập, dùng cùng lô và seed, đặt lại prefix cache trước lượt thứ hai. Truyền sự kiện về trang web ngay khi máy tạo ra chúng.
+3. Tập dượt một lô công khai có vòng thiếu quỹ, kiểm tra nút tạm dừng và chọn vị trí đáng dừng để giải thích. Ghi lại một lượt GPU tập dượt để dùng nếu kết nối gặp lỗi. Khi dùng bản ghi, gắn nhãn **Phát lại GPU**.
 
-1. Xuất dữ liệu hiển thị từ `per_question.parquet` của sáu lượt GPU và ghép theo câu hỏi, seed. Dùng ID trung tính cho các câu. Nhóm các cột token thành suy luận, thăm dò và trả lời để tổng trên giao diện khớp số chạy thật.
-2. Dựng một trang web từ tệp dữ liệu đã xuất với bộ chọn seed, bộ lọc kết quả ghép cặp và bảng chi tiết từng câu. Gắn nhãn **Kết quả GPU đã ghi** cạnh tiêu đề. Dùng số đếm và nhãn trong biểu đồ để người xem theo dõi trên màn hình chiếu.
-3. Chọn trước hai câu ở hai chiều khác nhau để có thể mở trong vài giây. Tập dượt trên máy trình chiếu và lưu ảnh tĩnh của màn hình seed 0, một câu đối chiếu và bảng cả ba seed.
-
-**Câu chốt.** “Ở quỹ 40%, trên cùng 500 câu, bộ ước lượng đạt 81,93%, so với 77,67% của DEER. Cả sáu lượt chạy đều tuân thủ cùng trần token.”
+**Câu chốt.** “Ta vừa thấy hai phương pháp quyết định cấp thêm token ngay trong lúc mô hình giải bài. Trên 500 câu MATH-500 ở quỹ 40%, bộ ước lượng đạt 81,93%, so với 77,67% của DEER.”
