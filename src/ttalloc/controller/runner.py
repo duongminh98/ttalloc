@@ -180,6 +180,7 @@ def run_batch(
         if on_trace is not None:
             segments = [
                 {"qid": r.key.qid, "kind": r.kind, "marker": r.marker, "tokens": r.n_new_tokens,
+                 "point": r.pos, "end": r.gen_end,
                  "text": trace_text(r) if trace_text is not None else ""}
                 for r in segs
             ]

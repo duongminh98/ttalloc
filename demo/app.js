@@ -129,7 +129,10 @@ function traceDetails(panel, run, frame, seen) {
       el("summary", `${segment.qid} · ${fmt(segment.tokens)} token · ${pointNames[segment.kind] ?? segment.kind}`),
       el("pre", segment.text || "Đoạn này không có văn bản."),
     );
-    if (segment.marker) item.append(el("p", `Mốc ghi nhận: ${segment.marker}`, "note"));
+    const facts = [];
+    if (numeric(segment.point)) facts.push(`Điểm quyết định tại token ${fmt(segment.point)}`);
+    if (segment.marker) facts.push(`Mốc chuyển ý “${segment.marker}”`);
+    if (facts.length) item.append(el("p", facts.join(" · "), "note"));
     item.addEventListener("toggle", () => {
       if (item.open) openedSegment.add(key);
       else openedSegment.delete(key);
