@@ -1,6 +1,6 @@
-# Kịch bản quay video demo Câu 5
+# Kịch bản quay video demo lô tám câu
 
-**Thời lượng khoảng 4 phút.** Mở `demo/index.html` từ nhánh `main`. Giữ tab **Phát lại theo vòng**, seed 0 và **Câu 5**. Giữ demo ở chế độ bấm từng vòng khi thuyết minh. Sau mỗi thao tác, giữ màn hình đứng vài giây để người xem đọc hai thẻ dưới đề bài.
+**Thời lượng khoảng 5 phút.** Mở `demo/index.html` từ nhánh `main`. Giữ tab **Phát lại theo vòng**, seed 0 và **Câu 5**. Giữ demo ở chế độ bấm từng vòng khi thuyết minh. Sau mỗi thao tác, giữ màn hình đứng vài giây để người xem đọc hai thẻ dưới đề bài.
 
 | Thời gian | Bấm ở đâu và chỉ gì trên màn hình | Lời thoại |
 |---|---|---|
@@ -12,8 +12,27 @@
 | 2:10–2:55 | Bấm **Vòng tiếp** đến **vòng 12**. Chỉ **Quỹ có thể cấp đầu vòng**, **Hạng trong nhóm có điểm** và dòng Câu 2, Câu 5, Câu 3 trong bảng bên phải. | “Đầu vòng 12, còn 2.492 token có thể cấp. Câu 2, Câu 5 và Câu 3 đều xin 1.024 token. Phương pháp thích ứng xếp Câu 2 trước, Câu 5 thứ hai và Câu 3 thứ ba. Câu 5 nhận đủ 1.024 token, còn Câu 3 nhận 354. Sau khi được cấp, Câu 5 thực sinh 257 token rồi gặp mốc ‘Alternatively’.” |
 | 2:55–3:20 | Bấm **Vòng tiếp** đến **vòng 13**. Chỉ **Đã dừng ở vòng 9 · Sai** bên DEER và **Chấm đáp án · Đúng** bên Phương pháp thích ứng. | “Ở vòng 13, Câu 5 bên Phương pháp thích ứng cũng thỏa điều kiện dừng. Lần này đáp án được chấm đúng. Hai lượt sinh đi qua các trạng thái khác nhau. Phần xếp ưu tiên ở vòng 12 giúp ta thấy vì sao Câu 5 được nhận đủ một đoạn khi quỹ chung đã chật.” |
 | 3:20–3:40 | Mở **So sánh lô demo** và chỉ dòng **Câu 5**. | “Tổng cộng, DEER dùng 3.136 token suy luận cho Câu 5 và trả lời sai. Phương pháp thích ứng dùng 4.340 token suy luận và trả lời đúng. Đây là diễn biến của Câu 5 trong lô minh họa.” |
-| 3:40–4:00 | Bấm **Kết quả 500 câu**. Chỉ hai ô độ chính xác trung bình. | “Trên 500 câu MATH-500 ở cùng quỹ 40%, độ chính xác trung bình qua ba seed là 77,67% với DEER và 81,93% với Phương pháp thích ứng, chênh 4,27 điểm phần trăm.” |
+| 3:40–4:10 | Trong **So sánh lô demo**, bấm ô **Đúng · Vòng 7** của Phương pháp thích ứng ở Câu 4. Sau đó bấm ô **Sai · Vòng 12** của DEER ở cùng dòng. | “Với Câu 4, Phương pháp thích ứng chốt đúng ở vòng 7 sau 2.946 token suy luận. DEER tiếp tục đến vòng 12, dừng vì thiếu quỹ và chốt sai sau 4.916 token. Trong lô này, Câu 4 đúng với ít token suy luận hơn.” |
+| 4:10–4:35 | Quay lại **So sánh lô demo**. Ở dòng **Câu 3**, bấm **Sai · Vòng 14** của Phương pháp thích ứng. Chỉ kết quả hai bên và số token trong bảng. | “Ở Câu 3, cả hai đều sai. Phương pháp thích ứng dùng thêm 1.996 token suy luận và dừng ở vòng 14 vì thiếu quỹ. Đây là ví dụ một câu được suy luận thêm mà kết quả cuối vẫn sai.” |
+| 4:35–4:55 | Bấm **Kết quả 500 câu**. Chỉ hai ô độ chính xác trung bình. | “Trên 500 câu MATH-500 ở cùng quỹ 40%, độ chính xác trung bình qua ba seed là 77,67% với DEER và 81,93% với Phương pháp thích ứng, chênh 4,27 điểm phần trăm.” |
 
 Nếu cần quay lại một đoạn, chọn **Câu 5** và mở **Vì sao hai bên quyết định khác nhau?**. Ba nút **Xem DEER dừng**, **Xem cấp token** và **Xem kết quả chấm** đưa thẳng đến các vòng 9, 12 và 13.
+
+## Tra nhanh cả tám câu
+
+Số trong bảng là **vòng chốt đáp án** và **token suy luận**. Bấm vào ô kết quả tương ứng trong **So sánh lô demo** để tua tới vòng đó.
+
+| Câu | DEER | Phương pháp thích ứng |
+|---|---|---|
+| 1 | Đúng · Vòng 2 · 749 | Đúng · Vòng 2 · 749 |
+| 2 | Sai · Vòng 12 · 8.142 | Sai · Vòng 16 · 7.484 |
+| 3 | Sai · Vòng 12 · 5.024 | Sai · Vòng 14 · 7.020 |
+| 4 | Sai · Vòng 12 · 4.916 | Đúng · Vòng 7 · 2.946 |
+| 5 | Sai · Vòng 9 · 3.136 | Đúng · Vòng 13 · 4.340 |
+| 6 | Đúng · Vòng 2 · 700 | Đúng · Vòng 2 · 528 |
+| 7 | Đúng · Vòng 3 · 1.154 | Đúng · Vòng 2 · 933 |
+| 8 | Đúng · Vòng 2 · 563 | Đúng · Vòng 2 · 677 |
+
+Nếu chỉ còn vài giây ở bảng tổng hợp, có thể nói “Cả hai cùng đúng ở Câu 1, 6, 7 và 8, cùng sai ở Câu 2 và 3. Chênh lệch của lô nằm ở Câu 4 và 5, nên kết quả chung là 4/8 với DEER và 6/8 với Phương pháp thích ứng.”
 
 [Nguồn log GPU](../demo/replay-detail.js) · [Kết quả chạy thật trên MATH-500](ket-qua-e5-quy-40.md)
