@@ -1,16 +1,19 @@
 # Kế hoạch demo phát lại log GPU
 
-**Thời lượng khoảng 5 phút.** Ghi trước hai lượt chạy thật trên GPU, một lượt DEER và một lượt Phương pháp thích ứng, với cùng lô nhỏ, seed và quỹ 40%. Khi trình bày, giao diện phát log theo vòng. Người trình bày điều khiển tốc độ, tạm dừng, tua bước và mở chi tiết từng câu ngay tại điểm cần giải thích.
+**Thời lượng khoảng 5 phút.** Mở `demo/index.html` từ nhánh `main`. Demo nạp sẵn hai log GPU trên cùng tám câu xác thực, seed 0 và quỹ 40%. Chọn **Phát lại theo vòng** và giữ **Câu 5** để bắt đầu.
 
-## Demo diễn ra như thế nào
+## Thứ tự quay
 
 | Thời gian | Thao tác | Điều người xem thấy |
 |---|---|---|
-| 0:00–0:40 | Mở lô 4–8 câu công khai. Chỉ ra quỹ chung, seed và nhãn **Phát lại từ lần chạy GPU**. | Hai phương pháp bắt đầu từ cùng câu hỏi và cùng trần token. |
-| 0:40–1:30 | Bấm **Phát**. Để tiến qua vài vòng rồi bấm **Tạm dừng**. | Hai cột DEER và Phương pháp thích ứng cập nhật câu đã trả lời, câu muốn giải tiếp, token đã dùng và phần quỹ còn cấp được. |
-| 1:30–3:15 | Bấm **Đến vòng thiếu quỹ**. Mở hai câu đang cùng xin thêm token. Bấm **Vòng tiếp** rồi **Vòng trước** nếu muốn chỉ lại quyết định. | Giao diện cho thấy câu nào được cấp, cấp bao nhiêu và ở cột Phương pháp thích ứng thì câu nào được xếp ưu tiên cao hơn. |
-| 3:15–4:00 | Bấm **Đến kết quả**. Mở một câu mà hai bên cho kết quả chấm khác nhau. | Lô demo hiện số câu đúng, token thực dùng và các quyết định đã ghi cho câu đó. |
-| 4:00–5:00 | Mở **Kết quả GPU trên 500 câu**. Chuyển qua ba seed rồi chốt số trung bình. | Ở quỹ 40%, Phương pháp thích ứng đạt 81,93%, DEER đạt 77,67%, chênh 4,27 điểm phần trăm. [Báo cáo GPU trên MATH-500](ket-qua-e5-quy-40.md) |
+| 0:00–0:55 | Bấm **Câu 5**, rồi bấm **Vòng tiếp** một lần. Chỉ hai thẻ quyết định dưới đề bài. | Cả hai được cấp tối đa 1.536 token cho đoạn đầu. DEER sinh 551 token và Phương pháp thích ứng sinh 599 token trước mốc chuyển ý. |
+| 0:55–3:20 | Tua đến vòng 8, rồi bấm **Vòng tiếp** qua từng vòng đến 13. | Vòng 9, DEER dừng theo quy tắc và trả lời sai. Vòng 12, Phương pháp thích ứng xếp Câu 5 thứ hai trong ba câu cùng xin token và cấp đủ 1.024 token. Vòng 13, Câu 5 được chấm đúng. |
+| 3:20–3:40 | Mở **So sánh lô demo**, chỉ dòng **Câu 5**. | Phương pháp thích ứng giải đúng với 4.340 token suy luận. DEER giải sai với 3.136 token. |
+| 3:40–4:10 | Ở dòng **Câu 4**, bấm **Đúng · Vòng 7** ở cột Phương pháp thích ứng, rồi bấm **Sai · Vòng 12** ở cột DEER. | Phương pháp thích ứng giải đúng với 2.946 token suy luận. DEER dừng vì thiếu quỹ và giải sai với 4.916 token. |
+| 4:10–4:35 | Ở dòng **Câu 3**, bấm **Sai · Vòng 14** ở cột Phương pháp thích ứng. | Cả hai giải sai. Phương pháp thích ứng dùng thêm 1.996 token suy luận. Lô demo có 4/8 câu đúng với DEER và 6/8 với Phương pháp thích ứng. |
+| 4:35–4:55 | Bấm tab **Kết quả 500 câu** và chỉ hai ô độ chính xác trung bình. | Ở quỹ 40%, Phương pháp thích ứng đạt 81,93% và DEER đạt 77,67%, chênh 4,27 điểm phần trăm. |
+
+[Lời thoại từng vòng và bảng tra tám câu](kich-ban-quay-demo-cau-5.md) · [Báo cáo GPU trên MATH-500](ket-qua-e5-quy-40.md)
 
 ## Ví dụ mở đầu đã ghi
 
@@ -40,6 +43,6 @@ Bố cục trên minh họa giao diện. Khi phát, mỗi cột tiến theo đú
 
 1. Ghi log với `ttalloc online run --trace`. Sau khi cấp quỹ, runner lưu số token xin thêm, số được cấp, lý do và điểm ưu tiên nếu có. Sau khi sinh đoạn, log lưu văn bản, số token thực sinh, mốc chuyển ý hoặc điểm kết thúc, số token suy luận, thăm dò và trả lời.
 2. Chạy lô demo một lần cho mỗi phương pháp trên cùng GPU. Chọn trước một vòng thiếu quỹ có quyết định khác nhau và lưu vị trí đó trong log để nút **Đến vòng thiếu quỹ** mở đúng ví dụ. Các tệp tổng hợp hiện có cung cấp số liệu cho bảng 500 câu. Phần phát từng quyết định cần log chi tiết của lô demo.
-3. Mở [trang demo](../demo/index.html) và nạp tệp chi tiết bằng **Mở log GPU**. Trang đi kèm đã có thời gian theo vòng và bảng kết quả 500 câu. Khi nạp log chi tiết, chọn một câu để xem văn bản tăng dần ở cả hai cột và tua cùng số liệu từng vòng. [Hướng dẫn ghi và xuất log](../demo/README.md)
+3. Mở trang demo để xem log đi kèm. Bấm tên một câu để đối chiếu hai quyết định và văn bản đã sinh theo từng vòng. Nút **Mở log GPU** dùng khi cần xem một tệp ghi khác. [Trang demo](../demo/index.html) · [Hướng dẫn ghi và xuất log](../demo/README.md)
 
 **Câu chốt.** “Ta vừa xem lại cách hai phương pháp chia cùng một quỹ token trong các lượt chạy GPU. Trên 500 câu MATH-500 ở quỹ 40%, Phương pháp thích ứng đạt 81,93%, so với 77,67% của DEER.”

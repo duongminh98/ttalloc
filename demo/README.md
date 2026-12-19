@@ -17,4 +17,4 @@ Mở `demo-replay.json` bằng nút **Mở log GPU**. Khi dùng Vast, job `p4_br
 
 Đóng gói bản mở sẵn log chi tiết bằng `python demo/package.py demo-replay.json ttalloc-demo-gpu.zip`. Giải nén ZIP và mở `index.html` để phát lại hai phương pháp. Bấm tên câu để đọc đề bài và theo dõi văn bản đã sinh. Ba nút mốc đưa giao diện tới lúc câu bị cắt đoạn, được cấp tiếp hoặc dừng giải. Mỗi cột hiện cả điểm cắt trước, hạn mức xin/cấp và trạng thái sau vòng. Mở **Vì sao hai bên quyết định khác nhau?** ở Câu 5 để xem giải thích và nhảy tới các vòng 9, 12 và 13.
 
-[Luồng trình bày](../docs/ke-hoach-demo.md)
+[Thứ tự quay](../docs/ke-hoach-demo.md) · [Kịch bản lời thoại và bảng tra 8 câu](../docs/kich-ban-quay-demo-cau-5.md)
