@@ -2,6 +2,8 @@
 
 **Thời lượng 5 phút 12 giây.** Bắt đầu ở vòng 0, seed 0, tab **Phát lại theo vòng**. Dùng nút **Vòng tiếp** để đi đủ các vòng từ 1 đến 16. Sau vòng 16, giữ bảng so sánh trên màn hình để nói về Câu 5, Câu 4 và Câu 3.
 
+**Bản có 30 giây chờ dài 5 phút 42 giây.** Từ 0:00 đến 0:30, màn hình giữ ở vòng 0 để thanh điều khiển tự ẩn. Khi dùng bản này, cộng 30 giây vào mỗi mốc bên dưới và bắt đầu đọc ở 0:30.
+
 | Mốc video | Chỉ gì trên màn hình | Lời thoại |
 |---|---|---|
 | 0:00–0:30 · Giới thiệu lô tám câu | Chỉ quỹ 25.569 token ở cả hai cột, rồi chọn Câu 5 và chỉ vào đề bài. | “Đây là bản phát lại hai lượt chạy thật trên GPU ở mức quỹ 40 phần trăm. DEER và Phương pháp thích ứng cùng giải tám câu, mỗi bên có 25 nghìn 569 token. Em sẽ theo dõi Câu 5 để xem hai bên cắt đoạn, cấp tiếp và chốt đáp án như thế nào.” |
