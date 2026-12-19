@@ -214,3 +214,5 @@ Audit và báo cáo đã được kiểm tra tính toàn vẹn, lưu local/HF; b
 Ứng viên bộ ước lượng đa mức đạt ba tiêu chí thành phần trên tập xác thực, với AUROC 0,8753, ECE tối đa 0,0340 và Spearman gộp 0,3202. Tiêu chí bộ điều khiển của cổng toàn pha vẫn chờ quyết định. [Báo cáo và phạm vi kiểm chứng](ket-qua-bo-uoc-luong-20261127.md)
 
 Đã so ba phiên bản bộ ước lượng trong cùng bộ điều khiển gốc ở bốn mức ngân sách trên tập xác thực. Khoảng tin cậy hiệu chỉnh của chênh lệch độ chính xác giữa bản mới nhất và bản gốc đều chứa 0. [Kết quả ghép cặp và phân tích quyết định dừng](kiem-tra-thay-bo-uoc-luong-trong-bo-dieu-khien.md)
+
+Kịch bản demo lô tám câu đã đồng bộ với bản quay đi lần lượt từ vòng 0 đến vòng 16. [Lời thoại theo mốc video](kich-ban-quay-demo-cau-5.md)
