@@ -164,6 +164,55 @@ function focusQuestion(qid) {
   stop();
   selectedQuestion = qid;
   render();
+  $("question-round-title").scrollIntoView({ block: "nearest" });
+}
+
+function selectedDecision(run) {
+  const card = el("article", "", "question-decision");
+  card.append(el("h3", methodNames[run.method]));
+  const frame = run.rounds[step - 1];
+  const decision = frame?.decisions.find((entry) => entry.qid === selectedQuestion);
+  if (!decision) {
+    const finishedAt = run.rounds.slice(0, step).findIndex((previous) =>
+      previous.completed.some((entry) => entry.qid === selectedQuestion));
+    if (finishedAt >= 0) {
+      const answer = run.rounds[finishedAt].completed.find((entry) => entry.qid === selectedQuestion);
+      card.append(el("p", `Đã dừng ở vòng ${finishedAt + 1} · ${answer.correct ? "Đúng" : "Sai"}`));
+    } else {
+      card.append(el("p", step ? "Câu đang chờ xử lý." : "Chưa bắt đầu."));
+    }
+    return card;
+  }
+
+  card.append(el("strong", reasonNames[decision.reason]));
+  const explanation = {
+    funded: decision.granted < decision.requested
+      ? "Bộ điều phối cấp một phần số token được yêu cầu."
+      : "Bộ điều phối cấp đủ số token được yêu cầu để sinh đoạn tiếp theo.",
+    policy: "Quy tắc dừng của phương pháp chọn chốt đáp án ở trạng thái hiện tại.",
+    budget: "Phần quỹ còn lại khi xét câu này dưới mức cần để sinh tiếp.",
+    cap: "Hạn mức đoạn còn lại dưới mức tối thiểu để sinh tiếp.",
+  };
+  card.append(el("p", explanation[decision.reason]));
+  const metrics = el("div", "", "metrics");
+  metrics.append(
+    metric("Token xin thêm", fmt(decision.requested)),
+    metric("Token được cấp", fmt(decision.granted)),
+    metric("Quỹ có thể cấp đầu vòng", fmt(frame.availableBefore)),
+  );
+  if (decision.priority !== null) {
+    const ranked = frame.decisions.filter((entry) => entry.priority !== null);
+    const rank = 1 + ranked.filter((entry) => entry.priority > decision.priority).length;
+    metrics.append(metric("Điểm ưu tiên", decision.priority.toExponential(2)),
+      metric("Hạng trong nhóm có điểm", `${rank}/${ranked.length}`));
+  }
+  card.append(metrics);
+
+  const answer = frame.completed.find((entry) => entry.qid === selectedQuestion);
+  const segment = frame.segments.find((entry) => entry.qid === selectedQuestion);
+  if (segment) card.append(el("p", `Sinh ${fmt(segment.tokens)} token · ${pointNames[segment.kind] ?? segment.kind}`));
+  if (answer) card.append(el("p", `Chấm đáp án · ${answer.correct ? "Đúng" : "Sai"}`));
+  return card;
 }
 
 function questionMilestones() {
@@ -334,6 +383,8 @@ function render() {
     }
     picker.value = selectedQuestion;
     $("question-text").textContent = data.questionText?.[selectedQuestion] ?? "Log này chưa kèm đề bài.";
+    $("question-round-title").textContent = step ? `${selectedQuestion} · Vòng ${step}` : selectedQuestion;
+    $("question-decisions").replaceChildren(...seed.runs.map(selectedDecision));
     for (const [name, rounds] of Object.entries(questionMilestones())) {
       const target = Math.min(...rounds.filter((round) => round > step));
       const button = $(`jump-${name}`);

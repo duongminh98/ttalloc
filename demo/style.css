@@ -97,6 +97,11 @@ mark { color: #473004; background: #ffdf86; border-radius: 3px; padding-inline: 
 .state.done { background: #e0f3eb; color: #07573d; }
 .question-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 .question-actions button { font-size: .83rem; padding: 6px 9px; }
+.question-round { grid-column: 1 / -1; margin-top: 5px; }
+.question-round h2 { font-size: 1.05rem; }
+.question-decision { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.question-decision h3 { font-size: .95rem; }
+.question-decision p { font-size: .86rem; margin: 5px 0 0; }
 .impact { margin-bottom: 16px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 10px; background: white; }
 .impact summary { cursor: pointer; font-weight: 750; }
 .impact td small { display: block; color: var(--muted); margin-top: 3px; }
